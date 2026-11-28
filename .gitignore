@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.Python
+build/
+dist/
+*.egg-info/
+
+# Environments
+.venv/
+venv/
+.env
+
+# Tooling caches
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Generated
+data/*
+!data/.gitkeep
+experiments/*
+!experiments/.gitkeep
+figures/*
+!figures/.gitkeep
+
+# Docs
+docs/*
+!docs/.gitkeep
+
+# OS
+.DS_Store
