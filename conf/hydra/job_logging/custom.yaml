@@ -1,0 +1,41 @@
+version: 1
+
+formatters:
+  custom:
+    class: art_sim.utils.logger.Formatter
+
+handlers:
+  console:
+    class: logging.StreamHandler
+    level: INFO
+    formatter: custom
+    stream: ext://sys.stdout
+  file:
+    class: logging.FileHandler
+    level: INFO
+    formatter: custom
+    filename: ${hydra.runtime.output_dir}/${hydra.job.name}.log
+    mode: w
+
+root:
+  level: INFO
+  handlers: [console, file]
+
+disable_existing_loggers: false
+
+# Lightning gives these their own handlers when it is imported before logging
+# is configured, reconfiguring them leaves only root's handlers
+loggers:
+  lightning:
+    propagate: true
+  lightning.pytorch:
+    propagate: true
+  lightning.fabric:
+    propagate: true
+
+  # warnings land on the logger of the module that raised them, see
+  # art_sim.utils.logger.log_warnings, and ERROR silences them
+  lightning.fabric.plugins.environments.slurm:  # `srun` is available but not used
+    level: ERROR
+  lightning.pytorch.utilities._pytree:  # torch's LeafSpec deprecation
+    level: ERROR

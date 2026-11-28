@@ -1,0 +1,19 @@
+version: 1
+
+formatters:
+  custom:
+    class: art_sim.utils.logger.Formatter
+
+handlers:
+  console:
+    class: logging.StreamHandler
+    level: INFO
+    formatter: custom
+    stream: ext://sys.stdout
+
+# no file handler, this is configured before a job exists and has no output dir
+root:
+  level: INFO
+  handlers: [console]
+
+disable_existing_loggers: false

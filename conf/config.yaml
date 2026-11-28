@@ -1,0 +1,29 @@
+defaults:
+  - hydra: stores
+  - _self_
+
+run_name: ${get_run_name:${model}, ${train}}
+
+train:
+  seed: 2023
+  resume: false
+  epochs: 50
+  patience: 10 # falsy values disable early stopping (0 | null)
+  batch_size: 128
+  learning_rate: 0.0001
+  num_workers: 2
+  filter_per_worker: true # NeighborLoader boolean flag
+  num_neighbors: 25 # paper: strongest 25 connections
+  top_k: 200 # cutoff for nDCG@k
+
+model:
+  features: acousticbrainz  # acousticbrainz | random
+  front:
+    num_blocks: 3
+    connection_dropout: 0.0 # regularization applied per conv layer
+    in_channels: [-1, -1]
+    aggr: mean
+    out_channels: 256
+  back:
+    hidden_channels: 256
+    emb_size: 100

@@ -1,0 +1,13 @@
+defaults:
+  - override job_logging: custom
+  - override hydra_logging: custom
+
+output_subdir: null
+run:
+  dir: experiments/${model.features}/${run_name}
+sweep:
+  dir: experiments
+  subdir: ${model.features}/${run_name}
+callbacks:
+  job:
+    _target_: art_sim.callbacks.JobCallback
