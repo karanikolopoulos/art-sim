@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 BASE_URL = "https://musicbrainz.org/ws/2/{entity}"
 # required by the MusicBrainz API
-USER_AGENT = f"art-sim/{version('art-sim')} ( https://github.com/karanikolopoulos/artist-similarity )"
+USER_AGENT = f"art-sim/{version('art-sim')} ( https://github.com/karanikolopoulos/art-sim )"
 
 # transient failures
 RETRIABLE = frozenset({
