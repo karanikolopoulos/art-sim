@@ -10,4 +10,4 @@ sweep:
   subdir: ${model.features}/${run_name}
 callbacks:
   job:
-    _target_: art_sim.callbacks.JobCallback
+    _target_: art_sim.callbacks.JobLogger

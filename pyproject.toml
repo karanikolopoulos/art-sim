@@ -14,10 +14,13 @@ dependencies = [
     "torch>=2.14,<2.15", # the pyg index below serves pyg-lib builds for this torch minor only
     "torch-geometric>=2.8",
     "torchmetrics>=1.9",
+    "tqdm>=4.67",
     "pyg-lib>=0.9.0",
+    "python-dotenv>=1.1",
 ]
 
 [project.scripts]
+art-sim = "art_sim.__main__:main"
 art-sim-data = "art_sim.data.cli:main"
 
 [dependency-groups]
