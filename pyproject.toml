@@ -25,6 +25,14 @@ art-sim-data = "art_sim.data.cli:main"
 
 [dependency-groups]
 dev = ["commitizen>=4.20", "pre-commit>=4.7", "pytest>=9.2", "ruff>=0.17"]
+notebooks = [
+    "ipykernel>=7.0",
+    "ipywidgets>=8.1",
+    "jupyterlab>=4.3",
+    "matplotlib>=3.10",
+    "networkx>=3.5",
+    "seaborn>=0.13",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

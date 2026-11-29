@@ -1,5 +1,36 @@
-Artist Similarity using Graph Neural Networks
-==============================
+# Artist Similarity with Graph Neural Networks
 
-Reimplementation of Korzeniowski, Oramas and Gouyon, *Artist Similarity with
-Graph Neural Networks* (ISMIR 2021) on the OLGA dataset.
+A PyTorch Geometric reimplementation of [Artist Similarity with Graph Neural Networks](https://arxiv.org/abs/2107.14541) (ISMIR 2021) on the [OLGA](https://gitlab.com/fdlm/olga) dataset: 17,673 artists and 101,029 similarity relations.
+
+## Setup
+
+```bash
+uv sync # add --group notebooks for the notebooks
+```
+
+## Data
+
+The OLGA files are downloaded and processed on first use. Each stage can also run on its own:
+
+```bash
+uv run art-sim-data download   # OLGA files into data/raw
+uv run art-sim-data process    # graph and split tensors into data/processed
+uv run art-sim-data fetch      # artist names from MusicBrainz into data/artists.json
+```
+
+## Training
+
+The config is `conf/config.yaml`, and any value can be overridden with [Hydra](https://hydra.cc):
+
+```bash
+uv run art-sim
+uv run art-sim -m model.front.num_blocks=0,1,2,3   # sweep
+```
+
+Each run writes its checkpoints, metrics, test scores and embeddings to `experiments/<features>/<run_name>/`.
+
+## Tests
+
+```bash
+uv run pytest
+```
