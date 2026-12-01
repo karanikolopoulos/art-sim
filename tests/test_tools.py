@@ -1,9 +1,11 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import torch
 from omegaconf import OmegaConf
 
-from art_sim.utils.tools import dump_embeddings, get_run_name
+from art_sim.callbacks import EmbeddingWriter
+from art_sim.utils.tools import get_run_name
 
 
 def test_embeddings_are_written_in_node_order(tmp_path: Path) -> None:
@@ -11,7 +13,9 @@ def test_embeddings_are_written_in_node_order(tmp_path: Path) -> None:
     shuffled = torch.randperm(64, generator=generator)
     expected = torch.rand(64, 8, generator=generator)
 
-    dump_embeddings([(ids, expected[ids]) for ids in shuffled.chunk(4)], tmp_path)
+    trainer = SimpleNamespace(default_root_dir=str(tmp_path))
+    predictions = [(ids, expected[ids]) for ids in shuffled.chunk(4)]
+    EmbeddingWriter().write_on_epoch_end(trainer, None, predictions, [])
 
     assert torch.equal(torch.load(tmp_path / "embeddings.pt", weights_only=True), expected)
 

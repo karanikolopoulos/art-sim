@@ -1,17 +1,18 @@
 from pathlib import Path
 
 import lightning as L
+from hydra.core.hydra_config import HydraConfig
 from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint
 from lightning.pytorch.loggers import CSVLogger
 from omegaconf import DictConfig
 
-from art_sim.callbacks import JointNeighborhood, MetricsTable
+from art_sim.callbacks import EmbeddingWriter, JointNeighborhood, MetricsTable
 
 
-def setup_callbacks(config: DictConfig, log_dir: Path) -> list[L.Callback]:
+def setup_callbacks(config: DictConfig, run_dir: Path) -> list[L.Callback]:
     callbacks: list[L.Callback] = [
         ModelCheckpoint(
-            dirpath=log_dir,
+            dirpath=run_dir,
             filename="best",
             monitor="val/ndcg",
             mode="max",
@@ -21,6 +22,7 @@ def setup_callbacks(config: DictConfig, log_dir: Path) -> list[L.Callback]:
         ),
         MetricsTable(),
         JointNeighborhood(),
+        EmbeddingWriter(),
     ]
 
     if config.train.patience:
@@ -29,14 +31,17 @@ def setup_callbacks(config: DictConfig, log_dir: Path) -> list[L.Callback]:
     return callbacks
 
 
-def setup_trainer(config: DictConfig, log_dir: Path) -> L.Trainer:
+def setup_trainer(config: DictConfig) -> L.Trainer:
+    """Build the Trainer rooted at the Hydra run directory."""
+    run_dir = Path(HydraConfig.get().runtime.output_dir).relative_to(Path.cwd())
+
     return L.Trainer(
-        default_root_dir=log_dir,
+        default_root_dir=run_dir,
         max_epochs=config.train.epochs,
         accelerator="auto",
         devices=1,
-        callbacks=setup_callbacks(config, log_dir),
-        logger=CSVLogger(save_dir=str(log_dir), name="", version=""),
+        callbacks=setup_callbacks(config, run_dir),
+        logger=CSVLogger(save_dir=str(run_dir), name="", version=""),
         deterministic="warn",
         log_every_n_steps=10,
     )

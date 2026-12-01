@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 
 import pandas as pd
@@ -9,10 +8,14 @@ from art_sim.utils.constants import EXPERIMENTS
 
 def load_run_scores(experiments: Path = EXPERIMENTS) -> pd.DataFrame:
     rows = []
-    for scores_path in sorted(experiments.glob("*/*/scores.json")):
-        config = OmegaConf.load(scores_path.with_name("hparams.yaml"))
-        scores = json.loads(scores_path.read_text())
+    for metrics_path in sorted(experiments.glob("*/*/metrics.csv")):
+        config = OmegaConf.load(metrics_path.with_name("hparams.yaml"))
 
+        tested = pd.read_csv(metrics_path).dropna(subset=["test/ndcg"])
+        if tested.empty:
+            continue
+
+        scores = tested.iloc[-1]
         rows.append(
             {
                 "run": config.run_name,
