@@ -9,9 +9,9 @@ from torch.nn.modules.loss import TripletMarginLoss
 from torch.optim.lr_scheduler import LambdaLR
 
 from art_sim.data.triplet_mining import mine_triplets
-from art_sim.metrics import RankingMetric
 from art_sim.models.back_end import BackEnd
 from art_sim.models.front_end import FrontEnd
+from art_sim.models.metrics import RankingMetric
 
 
 def cosine_schedule_with_warmup(optimizer: torch.optim.Optimizer, warmup_steps: int, total_steps: int) -> LambdaLR:

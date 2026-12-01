@@ -6,7 +6,7 @@ from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint
 from lightning.pytorch.loggers import CSVLogger
 from omegaconf import DictConfig
 
-from art_sim.callbacks import EmbeddingWriter, JointNeighborhood, MetricsTable
+from art_sim.training.callbacks import EmbeddingWriter, JointNeighborhood, MetricsTable
 
 
 def setup_callbacks(config: DictConfig, run_dir: Path) -> list[L.Callback]:

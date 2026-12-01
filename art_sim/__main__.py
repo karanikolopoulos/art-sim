@@ -8,10 +8,10 @@ import torch
 from dotenv import load_dotenv
 from omegaconf import DictConfig
 
+from art_sim.data.datamodule import ArtistDataModule
 from art_sim.models.model import Model
-from art_sim.trainer import setup_trainer
+from art_sim.training.trainer import setup_trainer
 from art_sim.utils.constants import CONFIG_DIR
-from art_sim.utils.dataloader import ArtistDataModule
 from art_sim.utils.logger import log_warnings
 from art_sim.utils.tools import get_last_checkpoint, setup_hydra
 

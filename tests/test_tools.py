@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import torch
 from omegaconf import OmegaConf
 
-from art_sim.callbacks import EmbeddingWriter
+from art_sim.training.callbacks import EmbeddingWriter
 from art_sim.utils.tools import get_run_name
 
 

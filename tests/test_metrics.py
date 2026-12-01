@@ -2,7 +2,7 @@ import pytest
 import torch
 from torch_geometric.data import Data
 
-from art_sim.metrics import RankingMetric, get_embeddings_scores
+from art_sim.models.metrics import RankingMetric, get_embeddings_scores
 
 
 def test_scores_match_the_full_matrix_whatever_the_batch_order() -> None:
