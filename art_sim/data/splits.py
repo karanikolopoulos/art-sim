@@ -1,5 +1,4 @@
-"""Builds the train/val/test PyG Data objects from the full artist graph."""
-
+import copy
 import logging
 
 import pandas as pd
@@ -56,7 +55,7 @@ def get_pairwise_partition_edges(data: Data) -> pd.DataFrame:
 
 
 def _drop_isolated(data: Data, view: Tensor, keep_mask: Tensor, label: str) -> Data:
-    """Remove the nodes left isolated within a view of the edges.
+    """Take the nodes left isolated within a view of the edges out of their partition.
 
     Args:
         data: Graph to prune.
@@ -65,16 +64,24 @@ def _drop_isolated(data: Data, view: Tensor, keep_mask: Tensor, label: str) -> D
         label: Partition being pruned, used by the logger.
 
     Returns:
-        The induced subgraph.
+        A graph with the same nodes, where the dropped ones belong to no partition and have no edges.
     """
     *_, iso_mask = rm_iso(data.edge_index[:, view], num_nodes=data.num_nodes)
     logger.info("Dropping %s isolated %s nodes", (~iso_mask & data[f"{label}_mask"]).sum(), label)
 
-    return data.subgraph(iso_mask | keep_mask)
+    keep = iso_mask | keep_mask
+    source, target = data.edge_index
+
+    pruned = copy.copy(data)
+    pruned.edge_index = data.edge_index[:, keep[source] & keep[target]]
+    for split in SPLITS:
+        pruned[f"{split}_mask"] = data[f"{split}_mask"] & keep
+
+    return pruned
 
 
 def drop_isolated_nodes(data: Data) -> Data:
-    """Remove every node that is isolated within its own partition's view.
+    """Drop every node that is isolated within its own partition's view, keeping node ids.
 
     There are 3 types of isolated node, one per view:
         1. Train nodes connected back to train nodes through a val/test node
@@ -82,7 +89,7 @@ def drop_isolated_nodes(data: Data) -> Data:
         3. Test nodes connected back to train/test nodes through a val node
 
     Returns:
-        The induced graph, with all three kinds removed.
+        The graph with all three kinds out of every partition and without edges.
     """
     source, target = data.edge_index
     train_view = data.train_mask[source] & data.train_mask[target]

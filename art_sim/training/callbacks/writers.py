@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 class EmbeddingWriter(BasePredictionWriter):
-    """Write one embedding per artist, in node order, to the trainer's root directory."""
+    """Write one embedding per artist, in olga.csv order, to the trainer's root directory."""
 
     def __init__(self) -> None:
         super().__init__(write_interval="epoch")

@@ -118,10 +118,7 @@ class NodeEmbeddingsDataset(InMemoryDataset):
     def build_splits(
         raw_dir: Path | str = RAW, processed_dir: Path | str = PROCESSED, seed: int = DEFAULT_SEED
     ) -> None:
-        """Build the graph and the split views, and write them to disk.
-
-        Stored once alongside per-split edge tensors.
-        Features and masks are identical across splits.
+        """Write the full graph and the pruned split views' edge tensors to disk.
 
         Args:
             raw_dir: Directory holding the downloaded OLGA files.
@@ -131,10 +128,11 @@ class NodeEmbeddingsDataset(InMemoryDataset):
         processed_dir = Path(processed_dir)
         processed_dir.mkdir(parents=True, exist_ok=True)
 
-        graph = prepare(NodeEmbeddingsDataset.build_graph(raw_dir, seed=seed))
+        full = NodeEmbeddingsDataset.build_graph(raw_dir, seed=seed)
+        graph = prepare(full)
         views = train_val_test_split(graph)
 
-        graph.edge_index = graph.edge_index.contiguous()
+        graph.edge_index = full.edge_index.contiguous()
         InMemoryDataset.save([graph], str(processed_dir / PROCESSED_FILES[0]))
 
         splits = {}
@@ -149,7 +147,7 @@ class NodeEmbeddingsDataset(InMemoryDataset):
     def build_graph(raw_dir: Path | str = RAW, seed: int = DEFAULT_SEED) -> Data:
         """Assemble the full graph from the OLGA files, aligned by row position.
 
-        row i of olga.csv is:
+        Row i of olga.csv is:
             1. row i of the feature matrix,
             2. node i of the adjacency
             3. index i of the split masks.
