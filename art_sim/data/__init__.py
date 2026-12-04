@@ -1,4 +1,4 @@
-from art_sim.data.dataset import NodeEmbeddingsDataset
+from art_sim.data.dataset import OLGA_COMMIT, NodeEmbeddingsDataset
 from art_sim.data.musicbrainz import ArtistRetriever, MusicBrainzClient
 from art_sim.data.transforms import CalculatePositivesNegatives
 
@@ -8,6 +8,7 @@ build_splits = NodeEmbeddingsDataset.build_splits
 download_raw = NodeEmbeddingsDataset.download_raw
 
 __all__ = [
+    "OLGA_COMMIT",
     "ArtistRetriever",
     "CalculatePositivesNegatives",
     "MusicBrainzClient",

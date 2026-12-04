@@ -8,6 +8,9 @@ on:
     branches:
       - "main"
 
+env:
+  UV_NO_SYNC: "1" # uv run uses only what each job installed
+
 jobs:
   lint:
     name: Lint
@@ -24,7 +27,7 @@ jobs:
           enable-cache: true
 
       - name: Install tooling
-        # Only the dev group (no CUDA torch wheels)
+        # Only the dev group (no torch)
         run: uv sync --only-group dev
 
       - name: Run pre-commit
@@ -32,3 +35,41 @@ jobs:
           uv run pre-commit run \
             --from-ref origin/${{ github.base_ref || 'main' }} \
             --to-ref HEAD
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.12.19"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked --no-default-groups --group dev --group cpu
+
+      - name: Read the pinned OLGA commit
+        id: olga
+        run: |
+          commit=$(uv run python -c "from art_sim.data import OLGA_COMMIT; print(OLGA_COMMIT)")
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the OLGA files
+        id: olga-cache
+        uses: actions/cache@v6
+        with:
+          path: data/raw
+          key: olga-${{ steps.olga.outputs.commit }}
+
+      - name: Download the OLGA files
+        if: steps.olga-cache.outputs.cache-hit != 'true'
+        run: uv run art-sim-data download
+
+      - name: Build the graph and splits
+        run: uv run art-sim-data process
+
+      - name: Run the tests
+        run: uv run pytest
