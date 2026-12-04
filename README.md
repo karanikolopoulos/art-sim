@@ -8,6 +8,12 @@ A PyTorch Geometric reimplementation of [Artist Similarity with Graph Neural Net
 uv sync # add --group notebooks for the notebooks
 ```
 
+This installs the CUDA build of torch. Without a GPU, use the CPU build:
+
+```bash
+uv sync --no-default-groups --group dev --group cpu
+```
+
 ## Data
 
 The OLGA files are downloaded and processed on first use. Each stage can also run on its own:
