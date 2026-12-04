@@ -28,12 +28,10 @@ repos:
     hooks:
       - id: uv-lock
 
-  - repo: https://github.com/Yelp/detect-secrets
-    rev: v1.5.0
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
     hooks:
-      - id: detect-secrets
-        args: ["--baseline", ".pre-commit/.secrets.baseline"]
-        exclude: (uv\.lock|\.csv|\.ipynb|README\.md)
+      - id: gitleaks
 
   - repo: https://github.com/commitizen-tools/commitizen
     rev: v4.20.1
