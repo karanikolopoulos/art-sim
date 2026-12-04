@@ -13,7 +13,6 @@ venv/
 
 # Tooling caches
 .ruff_cache/
-.mypy_cache/
 .pytest_cache/
 .ipynb_checkpoints/
 
@@ -22,8 +21,6 @@ data/*
 !data/.gitkeep
 experiments/*
 !experiments/.gitkeep
-figures/*
-!figures/.gitkeep
 
 # Docs
 docs/
