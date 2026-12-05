@@ -13,6 +13,8 @@ ARTISTS = DATA / "artists.json"
 
 EXPERIMENTS = ROOT / "experiments"
 
+MLFLOW_EXPERIMENT = "art-sim"
+
 
 class PaperStats(Enum):
     no_of_artists = 17673

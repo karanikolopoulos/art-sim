@@ -35,6 +35,17 @@ uv run art-sim -m model.front.num_blocks=0,1,2,3   # sweep
 
 Each run writes its checkpoints, metrics, test scores and embeddings to `experiments/<features>/<run_name>/`.
 
+## Tracking
+
+Every run is also logged to MLflow, at the server `MLFLOW_TRACKING_URI` names in `.env` (see `.env.example`).
+Start the local server before training (separate environment):
+
+```bash
+uvx mlflow@3.18.0 server --backend-store-uri sqlite:///mlflow.db --artifacts-destination mlartifacts
+```
+
+Without `MLFLOW_TRACKING_URI`, runs go to `mlruns/`.
+
 ## Tests
 
 ```bash

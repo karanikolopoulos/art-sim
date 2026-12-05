@@ -21,6 +21,9 @@ data/*
 !data/.gitkeep
 experiments/*
 !experiments/.gitkeep
+mlflow.db
+mlartifacts/
+mlruns/
 
 # Docs
 docs/
