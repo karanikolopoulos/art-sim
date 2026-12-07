@@ -76,8 +76,8 @@ class ArtistDataModule(L.LightningDataModule):
             transform=transform,
             batch_size=self.config.train.batch_size,
             shuffle=shuffle,
-            num_workers=self.config.train.num_workers,
+            num_workers=self.config.runtime.num_workers,
             # filter_per_worker only means anything once workers exist
-            filter_per_worker=self.config.train.filter_per_worker,
-            persistent_workers=self.config.train.num_workers > 0,
+            filter_per_worker=self.config.runtime.filter_per_worker,
+            persistent_workers=self.config.runtime.num_workers > 0,
         )

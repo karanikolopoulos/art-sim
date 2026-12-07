@@ -6,6 +6,7 @@ import hydra
 import lightning as L
 import torch
 from dotenv import load_dotenv
+from hydra.utils import instantiate
 from omegaconf import DictConfig
 
 from art_sim.data.datamodule import ArtistDataModule
@@ -27,19 +28,20 @@ def main(config: DictConfig) -> None:
     L.seed_everything(config.train.seed, workers=True)
     torch.set_float32_matmul_precision(os.getenv("MATMUL_PRECISION", "highest"))
 
-    model = Model(config)
-    datamodule = ArtistDataModule(config)
-    trainer = setup_trainer(config)
-    run_dir = Path(trainer.default_root_dir)
+    with instantiate(config.mlflow):
+        model = Model(config)
+        datamodule = ArtistDataModule(config)
+        trainer = setup_trainer(config)
+        run_dir = Path(trainer.default_root_dir)
 
-    logger.info("Training %s", run_dir.name)
-    trainer.fit(model, datamodule=datamodule, ckpt_path=get_last_checkpoint(run_dir, config.train.resume))
+        logger.info("Training %s", run_dir.name)
+        trainer.fit(model, datamodule=datamodule, ckpt_path=get_last_checkpoint(run_dir, config.runtime.resume))
 
-    logger.info("Testing best checkpoint")
-    trainer.test(model, datamodule=datamodule, ckpt_path="best")
+        logger.info("Testing best checkpoint")
+        trainer.test(model, datamodule=datamodule, ckpt_path="best")
 
-    logger.info("Exporting embeddings")
-    trainer.predict(model, datamodule=datamodule, ckpt_path="best", return_predictions=False)
+        logger.info("Exporting embeddings")
+        trainer.predict(model, datamodule=datamodule, ckpt_path="best", return_predictions=False)
 
     logger.info("Logs: %s", run_dir)
 

@@ -3,18 +3,20 @@ import json
 import logging
 from pathlib import Path
 
+from mlflow.utils.git_utils import get_git_commit
+from mlflow.utils.mlflow_tags import MLFLOW_GIT_COMMIT
 from omegaconf import DictConfig, OmegaConf
 
+from art_sim.data import OLGA_COMMIT
 from art_sim.data.dataset import PROCESSED_FILES
-from art_sim.utils.constants import PROCESSED
+from art_sim.utils.constants import PROCESSED, ROOT
 
 logger = logging.getLogger(__name__)
 
-UNHASHED_TRAIN_FIELDS = ("resume", "num_workers", "filter_per_worker")
-
 
 def setup_hydra() -> None:
-    OmegaConf.register_new_resolver("get_run_name", get_run_name)
+    OmegaConf.register_new_resolver("get_run_name", get_run_name, replace=True)
+    OmegaConf.register_new_resolver("get_tags", get_tags, replace=True)
 
 
 def get_run_name(model: DictConfig, train: DictConfig) -> str:
@@ -26,14 +28,22 @@ def get_run_name(model: DictConfig, train: DictConfig) -> str:
 
 def config_digest(model: DictConfig, train: DictConfig) -> str:
     """Eight hex characters that change whenever a setting affecting the result does."""
-    train_fields = OmegaConf.to_container(train, resolve=True)
-    for field in UNHASHED_TRAIN_FIELDS:
-        train_fields.pop(field, None)
-
-    settings = {"model": OmegaConf.to_container(model, resolve=True), "train": train_fields}
+    settings = {
+        "model": OmegaConf.to_container(model, resolve=True),
+        "train": OmegaConf.to_container(train, resolve=True),
+    }
     serialized = json.dumps(settings, sort_keys=True).encode()
 
     return hashlib.sha1(serialized).hexdigest()[:8]
+
+
+def get_tags(model: DictConfig, train: DictConfig) -> dict[str, str | None]:
+    return {
+        "config_digest": config_digest(model, train),
+        "olga_commit": OLGA_COMMIT,
+        # MLflow looks for the commit next to the entry point (gitignored)
+        MLFLOW_GIT_COMMIT: get_git_commit(str(ROOT)),
+    }
 
 
 def data_digest(processed_dir: Path | str = PROCESSED) -> str:

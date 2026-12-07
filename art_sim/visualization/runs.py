@@ -1,10 +1,8 @@
 import mlflow
 import pandas as pd
 
-from art_sim.utils.constants import MLFLOW_EXPERIMENT
 
-
-def load_run_scores(experiment: str = MLFLOW_EXPERIMENT) -> pd.DataFrame:
+def load_run_scores(experiment: str = "art-sim") -> pd.DataFrame:
     """One row per tested run of the MLflow experiment, with the settings swept over and its test scores."""
     runs = mlflow.search_runs(experiment_names=[experiment]).dropna(subset=["metrics.test/ndcg"])
 

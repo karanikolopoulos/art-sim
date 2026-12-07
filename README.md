@@ -37,14 +37,28 @@ Each run writes its checkpoints, metrics, test scores and embeddings to `experim
 
 ## Tracking
 
-Every run is also logged to MLflow, at the server `MLFLOW_TRACKING_URI` names in `.env` (see `.env.example`).
-Start the local server before training (separate environment):
+MLflow is off by default. Start the local server in its own environment and terminal:
 
 ```bash
-uvx mlflow@3.18.0 server --backend-store-uri sqlite:///mlflow.db --artifacts-destination mlartifacts
+uvx mlflow@3.18.0 server \
+  --backend-store-uri sqlite:///experiments/mlflow/mlflow.db \
+  --artifacts-destination experiments/mlflow/artifacts
 ```
 
-Without `MLFLOW_TRACKING_URI`, runs go to `mlruns/`.
+Then train with tracking on:
+
+```bash
+uv run art-sim mlflow=enabled
+```
+
+`MLFLOW_TRACKING_URI` in `.env` names the server (see `.env.example`), training stops at startup without it.
+A tracked run records the settings that affect the result, its metrics, the git and OLGA commits, its checkpoints,
+and the servable `model`.
+To continue an interrupted run in the same MLflow run:
+
+```bash
+uv run art-sim mlflow=enabled runtime.resume=true mlflow.run_id=<run id>
+```
 
 ## Tests
 

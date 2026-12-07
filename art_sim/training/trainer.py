@@ -1,17 +1,13 @@
 from pathlib import Path
 
 import lightning as L
+import mlflow
 from hydra.core.hydra_config import HydraConfig
 from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint
 from lightning.pytorch.loggers import CSVLogger, Logger, MLFlowLogger
-from mlflow.utils.git_utils import get_git_commit
-from mlflow.utils.mlflow_tags import MLFLOW_GIT_COMMIT
 from omegaconf import DictConfig
 
-from art_sim.data import OLGA_COMMIT
-from art_sim.training.callbacks import BestScore, EmbeddingWriter, JointNeighborhood, MetricsTable
-from art_sim.utils.constants import MLFLOW_EXPERIMENT, ROOT
-from art_sim.utils.tools import config_digest
+from art_sim.training.callbacks import EmbeddingWriter, JointNeighborhood, MetricsTable, Tracking
 
 
 def setup_callbacks(config: DictConfig, run_dir: Path) -> list[L.Callback]:
@@ -28,7 +24,7 @@ def setup_callbacks(config: DictConfig, run_dir: Path) -> list[L.Callback]:
         MetricsTable(),
         JointNeighborhood(),
         EmbeddingWriter(),
-        BestScore(),
+        Tracking(),
     ]
 
     if config.train.patience:
@@ -38,20 +34,13 @@ def setup_callbacks(config: DictConfig, run_dir: Path) -> list[L.Callback]:
 
 
 def setup_loggers(config: DictConfig, run_dir: Path) -> list[Logger]:
-    tags = {"config_digest": config_digest(config.model, config.train), "olga_commit": OLGA_COMMIT}
-    # MLflow looks for the commit next to the entry point, which sits in the ignored .venv
-    if commit := get_git_commit(str(ROOT)):
-        tags[MLFLOW_GIT_COMMIT] = commit
+    loggers: list[Logger] = [CSVLogger(save_dir=str(run_dir), name="", version="")]
 
-    return [
-        CSVLogger(save_dir=str(run_dir), name="", version=""),
-        # MLFLOW_TRACKING_URI names the server, ./mlruns without it
-        MLFlowLogger(
-            experiment_name=MLFLOW_EXPERIMENT,
-            run_name=config.run_name,
-            tags=tags,
-        ),
-    ]
+    if run := mlflow.active_run():
+        # Lightning reads MLFLOW_TRACKING_URI on import, before .env is loaded
+        loggers.append(MLFlowLogger(run_id=run.info.run_id, tracking_uri=mlflow.get_tracking_uri(), log_model=True))
+
+    return loggers
 
 
 def setup_trainer(config: DictConfig) -> L.Trainer:

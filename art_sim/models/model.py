@@ -32,7 +32,9 @@ class Model(L.LightningModule):
 
     def __init__(self, config: DictConfig) -> None:
         super().__init__()
-        self.save_hyperparameters(OmegaConf.to_container(config, resolve=True))
+        self.save_hyperparameters(
+            {group: OmegaConf.to_container(config[group], resolve=True) for group in ("model", "train")}
+        )
 
         self.front_end = FrontEnd(config=config.model.front)
         self.back_end = BackEnd(config=config.model.back)
