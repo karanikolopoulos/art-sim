@@ -60,6 +60,14 @@ To continue an interrupted run in the same MLflow run:
 uv run art-sim mlflow=enabled runtime.resume=true mlflow.run_id=<run id>
 ```
 
+To track into an AzureML workspace instead, set `MLFLOW_TRACKING_URI` to the workspace's MLflow tracking URI
+(on its Overview page), sign in with the [Azure CLI](https://learn.microsoft.com/cli/azure/) and add the `azure` group:
+
+```bash
+az login
+uv run --group azure art-sim mlflow=enabled
+```
+
 ## Tests
 
 ```bash
