@@ -23,8 +23,7 @@ root:
 
 disable_existing_loggers: false
 
-# Lightning gives these their own handlers when it is imported before logging
-# is configured, reconfiguring them leaves only root's handlers
+# drop the handlers Lightning and MLflow add on import, log through root's
 loggers:
   lightning:
     propagate: true
@@ -32,10 +31,16 @@ loggers:
     propagate: true
   lightning.fabric:
     propagate: true
+  mlflow:
+    propagate: true
 
-  # warnings land on the logger of the module that raised them, see
-  # art_sim.utils.logger.log_warnings, and ERROR silences them
+  # warnings are logged by the raising module (see log_warnings)
   lightning.fabric.plugins.environments.slurm:  # `srun` is available but not used
     level: ERROR
   lightning.pytorch.utilities._pytree:  # torch's LeafSpec deprecation
     level: ERROR
+
+  azure:  # a request log per token refresh
+    level: WARNING
+  azureml:  # tracking-URI parsing on every run
+    level: WARNING
