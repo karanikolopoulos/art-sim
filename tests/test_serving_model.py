@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from art_sim.serving.model import ArtistIndex, SimilarArtists
-from art_sim.serving.schema import SIGNATURE
+from serving.model import ArtistIndex, SimilarArtists
+from serving.schema import SIGNATURE
 
 
 @pytest.fixture

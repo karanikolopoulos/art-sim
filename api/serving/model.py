@@ -1,42 +1,14 @@
-from collections.abc import Sequence
-from typing import Protocol
-
-import mlflow
 import numpy as np
 import pandas as pd
 from mlflow.pyfunc import PythonModel, PythonModelContext
+
+from serving.search import ExactSearch, VectorSearch
 
 OUTPUT_COLUMNS = ["query", "artist", "rank", "musicbrainz_id", "name", "distance"]
 
 
 def normalise(name: str) -> str:
     return name.strip().casefold()
-
-
-class VectorSearch(Protocol):
-    """Finds the rows nearest to a vector."""
-
-    def search(self, vector: np.ndarray, k: int, exclude: Sequence[int] = ()) -> tuple[np.ndarray, np.ndarray]:
-        """The k nearest rows and their distances, closest first, leaving out the rows in `exclude`."""
-        ...
-
-
-class ExactSearch:
-    """Brute-force Euclidean search over every row."""
-
-    def __init__(self, embeddings: np.ndarray) -> None:
-        self.embeddings = embeddings
-        self.squared_norms = (embeddings**2).sum(axis=1)
-
-    def search(self, vector: np.ndarray, k: int, exclude: Sequence[int] = ()) -> tuple[np.ndarray, np.ndarray]:
-        squared = self.squared_norms + vector @ vector - 2 * (self.embeddings @ vector)
-        distances = np.sqrt(np.maximum(squared, 0))
-        distances[list(exclude)] = np.inf
-
-        k = min(k, len(distances) - len(exclude))
-        rows = np.argpartition(distances, k - 1)[:k]
-        rows = rows[np.argsort(distances[rows])]
-        return rows, distances[rows]
 
 
 class ArtistIndex:
@@ -93,6 +65,3 @@ class SimilarArtists(PythonModel):
             return pd.DataFrame(columns=OUTPUT_COLUMNS)
 
         return pd.concat(results, ignore_index=True)
-
-
-mlflow.models.set_model(SimilarArtists())

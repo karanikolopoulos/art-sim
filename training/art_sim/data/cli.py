@@ -53,7 +53,7 @@ def fetch(limit: int | None = None, rate_limit: float = 1.0) -> None:
 def main(argv: Sequence[str] | None = None) -> None:
     setup_logging()
 
-    parser = argparse.ArgumentParser(prog="python -m art_sim.data", description="Drive a single data stage.")
+    parser = argparse.ArgumentParser(prog="data", description="Drive a single data stage.")
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("download", help=download.__doc__)

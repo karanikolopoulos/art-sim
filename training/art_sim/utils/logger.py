@@ -19,7 +19,7 @@ class Formatter(logging.Formatter):
 def setup_logging(level: int = logging.INFO) -> None:
     """Send logs to stdout in the project format.
 
-    The same console handler `conf/hydra/job_logging/custom.yaml` installs, for
+    The same console handler `training/conf/hydra/job_logging/custom.yaml` installs, for
     the entry points Hydra does not run: the data CLI, notebooks and the REPL.
     Call it once, from whatever owns the process. Modules ask for their logger
     with `logging.getLogger(__name__)` and configure nothing.

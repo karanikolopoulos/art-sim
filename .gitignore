@@ -25,5 +25,5 @@ experiments/*
 # Docs
 docs/
 
-# OS
-.DS_Store
+# Dev
+.claude

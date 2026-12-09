@@ -7,7 +7,7 @@ import pytest
 import torch
 from torch_geometric.data import Data
 
-from art_sim.serving import export
+from art_sim.training import export
 
 
 @pytest.fixture

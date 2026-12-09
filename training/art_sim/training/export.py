@@ -9,10 +9,9 @@ import torch
 from torch_geometric.data import Data
 
 from art_sim.utils.constants import ARTISTS, RAW
+from serving import MODEL_CODE
 
 logger = logging.getLogger(__name__)
-
-MODEL_CODE = Path(__file__).with_name("model.py")
 
 
 def artist_table(graph: Data) -> pd.DataFrame:

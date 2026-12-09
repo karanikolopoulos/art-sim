@@ -2,6 +2,15 @@
 
 A PyTorch Geometric reimplementation of [Artist Similarity with Graph Neural Networks](https://arxiv.org/abs/2107.14541) (ISMIR 2021) on the [OLGA](https://gitlab.com/fdlm/olga) dataset: 17,673 artists and 101,029 similarity relations.
 
+## Layout
+
+The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/) of two packages, with one lock:
+
+- `training/`: trains the embeddings with torch, PyG, Lightning and Hydra.
+- `api/`: serves the nearest artists by name, with numpy, pandas and mlflow only.
+
+The root installs both and holds the dev tools. `uv run poe` lists all the tasks.
+
 ## Setup
 
 ```bash
@@ -11,7 +20,7 @@ uv sync # add --group notebooks for the notebooks
 This installs the CUDA build of torch. Without a GPU, use the CPU build:
 
 ```bash
-uv sync --no-default-groups --group dev --group cpu
+uv sync --all-packages --no-default-groups --group dev --group cpu
 ```
 
 ## Data
@@ -19,18 +28,34 @@ uv sync --no-default-groups --group dev --group cpu
 The OLGA files are downloaded and processed on first use. Each stage can also run on its own:
 
 ```bash
-uv run art-sim-data download   # OLGA files into data/raw
-uv run art-sim-data process    # graph and split tensors into data/processed
-uv run art-sim-data fetch      # artist names from MusicBrainz into data/artists.json
+uv run poe data download   # OLGA files into data/raw
+uv run poe data process    # graph and split tensors into data/processed
+uv run poe data fetch      # artist names from MusicBrainz into data/artists.json
 ```
 
 ## Training
 
-The config is `conf/config.yaml`, and any value can be overridden with [Hydra](https://hydra.cc):
+The config is `training/conf/config.yaml`. The common settings are options, and any other value can be overridden
+with [Hydra](https://hydra.cc).\
+`uv run poe --help train` for the training options:
+
+```text
+Named arguments:
+  --features          Node features [choices: 'acousticbrainz', 'random']
+  --epochs            Maximum epochs
+  --batch-size        Batch size
+  --lr                Learning rate
+  --mlflow            Track the run in MLflow (MLFLOW_TRACKING_URI in .env)
+  --resume            Continue from the run directory's last checkpoint
+  --run-id            MLflow run to continue, with --mlflow --resume
+  -m, --multirun      Sweep over comma-separated values
+  overrides           Other Hydra overrides
+```
 
 ```bash
-uv run art-sim
-uv run art-sim -m model.front.num_blocks=0,1,2,3   # sweep
+uv run poe train
+uv run poe train --epochs 10 --lr 0.001 --features random
+uv run poe train -m model.front.num_blocks=0,1,2,3   # sweep
 ```
 
 Each run writes its checkpoints, metrics, test scores and embeddings to `experiments/<features>/<run_name>/`.
@@ -40,36 +65,35 @@ Each run writes its checkpoints, metrics, test scores and embeddings to `experim
 MLflow is off by default. Start the local server in its own environment and terminal:
 
 ```bash
-uvx mlflow@3.18.0 server \
-  --backend-store-uri sqlite:///experiments/mlflow/mlflow.db \
-  --artifacts-destination experiments/mlflow/artifacts
+uv run poe mlflow   # MLflow 3.18.0 over experiments/mlflow/ on port 5000; `poe --help mlflow` lists the options
 ```
 
 Then train with tracking on:
 
 ```bash
-uv run art-sim mlflow=enabled
+uv run poe train --mlflow
 ```
 
 `MLFLOW_TRACKING_URI` in `.env` names the server (see `.env.example`), training stops at startup without it.
-A tracked run records the settings that affect the result, its metrics, the git and OLGA commits, its checkpoints,
-and the servable `model`.
+A tracked run records the settings that affect the result, its metrics, the git and OLGA commits, a digest of the
+data it trained on, its checkpoints, and the servable `model`.
 To continue an interrupted run in the same MLflow run:
 
 ```bash
-uv run art-sim mlflow=enabled runtime.resume=true mlflow.run_id=<run id>
+uv run poe train --mlflow --resume --run-id <run id>
 ```
 
 To track into an AzureML workspace instead, set `MLFLOW_TRACKING_URI` to the workspace's MLflow tracking URI
-(on its Overview page), sign in with the [Azure CLI](https://learn.microsoft.com/cli/azure/) and add the `azure` group:
+(on its Overview page) and sign in with the [Azure CLI](https://learn.microsoft.com/cli/azure/):
 
 ```bash
 az login
-uv run --group azure art-sim mlflow=enabled
+uv run poe train --mlflow
 ```
 
 ## Tests
 
 ```bash
-uv run pytest
+uv run poe check   # lint, format and test, reporting every failure
+uv run poe hooks   # the prek hooks on every file
 ```

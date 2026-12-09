@@ -1,9 +1,9 @@
 from enum import Enum
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
-CONFIG_DIR = ROOT / "conf"
+CONFIG_DIR = ROOT / "training" / "conf"
 # DATA is the PyG dataset root, so raw/ and processed/ are its own
 DATA = ROOT / "data"
 RAW = DATA / "raw"

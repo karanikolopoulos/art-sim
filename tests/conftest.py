@@ -13,7 +13,7 @@ def _require(directory, names, command: str) -> None:
     """Skip when a data stage has not been run yet."""
     missing = [name for name in names if not (directory / name).exists()]
     if missing:
-        pytest.skip(f"missing {', '.join(missing)}, run: art-sim-data {command}")
+        pytest.skip(f"missing {', '.join(missing)}, run: uv run poe data {command}")
 
 
 @pytest.fixture(scope="session")
