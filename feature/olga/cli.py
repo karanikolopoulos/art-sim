@@ -4,10 +4,9 @@ from collections.abc import Sequence
 
 import pandas as pd
 
-from art_sim.data.dataset import RAW_FILES, NodeEmbeddingsDataset
-from art_sim.data.musicbrainz import ArtistRetriever, MusicBrainzClient
-from art_sim.utils.constants import PROCESSED, RAW
-from art_sim.utils.logger import setup_logging
+from olga import dataset
+from olga.musicbrainz import ArtistRetriever, MusicBrainzClient
+from olga.paths import PROCESSED, RAW
 
 logger = logging.getLogger(__name__)
 
@@ -18,19 +17,19 @@ def _require_raw(*names: str) -> None:
     if not missing:
         return
 
-    raise SystemExit(f"Missing from {RAW}: {', '.join(missing)}\nRun: python -m art_sim.data download")
+    raise SystemExit(f"Missing from {RAW}: {', '.join(missing)}\nRun: uv run poe data download")
 
 
 def download() -> None:
     """Fetch the OLGA files from GitLab into data/raw."""
-    NodeEmbeddingsDataset.download_raw()
+    dataset.download()
     logger.info("Raw files in %s", RAW)
 
 
 def process() -> None:
     """Build the graph and the split tensors into data/processed."""
-    _require_raw(*RAW_FILES)
-    NodeEmbeddingsDataset.build_splits()
+    _require_raw(*dataset.RAW_FILES)
+    dataset.build()
     logger.info("Processed files in %s", PROCESSED)
 
 
@@ -51,7 +50,7 @@ def fetch(limit: int | None = None, rate_limit: float = 1.0) -> None:
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    setup_logging()
+    logging.basicConfig(level=logging.INFO, format="[%(levelname)s - %(name)s] %(message)s")
 
     parser = argparse.ArgumentParser(prog="data", description="Drive a single data stage.")
     commands = parser.add_subparsers(dest="command", required=True)

@@ -1,8 +1,8 @@
 import torch
 from torch_geometric.data import Data
 
-from art_sim.data.splits import SPLITS, prepare
-from art_sim.utils.constants import PaperStats
+from olga.paths import PaperStats
+from olga.splits import SPLITS, prepare
 
 
 def test_raw_graph_matches_the_paper(raw_graph: Data) -> None:

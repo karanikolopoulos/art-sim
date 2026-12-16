@@ -11,9 +11,9 @@ from mlflow.utils.git_utils import get_git_commit
 from mlflow.utils.mlflow_tags import MLFLOW_GIT_COMMIT
 from omegaconf import DictConfig, OmegaConf
 
-from art_sim.data import OLGA_COMMIT
-from art_sim.data.dataset import RAW_FILES
-from art_sim.utils.constants import ARTISTS, RAW, ROOT
+from art_sim.utils.constants import ROOT
+from olga import OLGA_COMMIT, RAW_FILES
+from olga.paths import ARTISTS, RAW
 
 logger = logging.getLogger(__name__)
 

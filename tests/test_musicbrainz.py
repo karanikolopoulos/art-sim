@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from art_sim.data.musicbrainz import FIELDS, ArtistRetriever, shape
+from olga.musicbrainz import FIELDS, ArtistRetriever, shape
 
 VOCABULARY = ["alternative rock", "pop"]
 

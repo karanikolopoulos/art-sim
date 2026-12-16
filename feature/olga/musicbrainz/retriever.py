@@ -5,9 +5,9 @@ from functools import cached_property
 from itertools import batched
 from pathlib import Path
 
-from art_sim.data.musicbrainz.client import MusicBrainzClient
-from art_sim.data.musicbrainz.records import is_current, shape
-from art_sim.utils.constants import ARTISTS
+from olga.musicbrainz.client import MusicBrainzClient
+from olga.musicbrainz.records import is_current, shape
+from olga.paths import ARTISTS
 
 logger = logging.getLogger(__name__)
 

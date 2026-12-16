@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Trains the GraphSAGE artist embeddings with PyTorch Geometric."
 requires-python = ">=3.12"
 dependencies = [
+  "feature",
   "hydra-core>=1.3",
   "inference",
   "lightning>=2.5",
@@ -18,7 +19,6 @@ dependencies = [
 ]
 
 [project.scripts]
-data = "art_sim.data.cli:main"
 train = "art_sim.__main__:main"
 
 [dependency-groups]

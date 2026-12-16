@@ -38,7 +38,7 @@ verbosity = -1
 
 [groups.train.tasks.olga-commit]
 help = "Print the pinned OLGA commit (the CI cache key for the downloaded files)"
-cmd = "python -c 'from art_sim.data import OLGA_COMMIT; print(OLGA_COMMIT)'"
+cmd = "python -c 'from olga import OLGA_COMMIT; print(OLGA_COMMIT)'"
 verbosity = -1
 
 [groups.train.tasks.mlflow]

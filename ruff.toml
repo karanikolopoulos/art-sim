@@ -1,5 +1,5 @@
 line-length = 120
-src = ["training", "inference"]
+src = ["feature", "training", "inference"]
 extend-exclude = ["notebooks"]
 
 [lint]

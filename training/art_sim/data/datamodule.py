@@ -5,10 +5,8 @@ from torch_geometric.data import Data
 from torch_geometric.loader import NeighborLoader
 from torch_geometric.transforms import BaseTransform
 
-from art_sim.data.dataset import NodeEmbeddingsDataset
-from art_sim.data.splits import SPLITS
+import olga
 from art_sim.data.transforms import CalculatePositivesNegatives
-from art_sim.utils.constants import DATA
 
 
 class ArtistDataModule(L.LightningDataModule):
@@ -18,19 +16,11 @@ class ArtistDataModule(L.LightningDataModule):
         super().__init__()
         self.config = config
 
-    def prepare_data(self) -> None:
-        NodeEmbeddingsDataset(root=DATA, seed=self.config.train.seed)
-
     def setup(self, stage: str | None = None) -> None:
-        self.dataset = NodeEmbeddingsDataset(
-            root=DATA,
-            features=self.config.model.features,
-            seed=self.config.train.seed,
-        )
-        self.graph = self.dataset[0]
+        self.graph, views = olga.load(features=self.config.model.features)
         self.num_nodes = self.graph.num_nodes
 
-        self.train_data, self.val_data, self.test_data = (self.dataset.split(name, graph=self.graph) for name in SPLITS)
+        self.train_data, self.val_data, self.test_data = views["train"], views["val"], views["test"]
 
     def train_dataloader(self) -> NeighborLoader:
         return self._neighbor_loader(

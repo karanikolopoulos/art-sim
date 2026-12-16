@@ -4,12 +4,14 @@ A PyTorch Geometric reimplementation of [Artist Similarity with Graph Neural Net
 
 ## Layout
 
-The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/) of two packages, with one lock:
+The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/) of three packages, one per
+pipeline, with one lock:
 
-- `training/`: trains the embeddings with torch, PyG, Lightning and Hydra.
+- `feature/`: downloads OLGA, fetches the artist names and builds the graph and its splits into `data/`.
+- `training/`: trains the embeddings on what `feature` built, with torch, PyG, Lightning and Hydra.
 - `inference/`: serves the nearest artists by name over FastAPI, with numpy, pandas and mlflow, no torch.
 
-The root installs both and holds the dev tools. `uv run poe` lists all the tasks.
+The root installs all three and holds the dev tools. `uv run poe` lists all the tasks.
 
 ## Setup
 
@@ -25,7 +27,7 @@ uv sync --all-packages --no-default-groups --group dev --group cpu
 
 ## Data
 
-The OLGA files are downloaded and processed on first use. Each stage can also run on its own:
+Training reads the processed data and never builds it, so run the stages first:
 
 ```bash
 uv run poe data download   # OLGA files into data/raw

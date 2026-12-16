@@ -8,7 +8,7 @@ import pandas as pd
 import torch
 from torch_geometric.data import Data
 
-from art_sim.utils.constants import ARTISTS, RAW
+from olga.paths import ARTISTS, RAW
 from serving import MODEL_CODE
 
 logger = logging.getLogger(__name__)

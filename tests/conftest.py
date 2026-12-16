@@ -2,11 +2,10 @@ import pytest
 from torch_geometric.data import Data
 from torch_geometric.loader import NeighborLoader
 
-from art_sim.data import NodeEmbeddingsDataset
-from art_sim.data.dataset import PROCESSED_FILES, RAW_FILES
-from art_sim.data.splits import SPLITS
+import olga
 from art_sim.data.transforms import CalculatePositivesNegatives
-from art_sim.utils.constants import PROCESSED, RAW
+from olga.dataset import PROCESSED_FILES, RAW_FILES
+from olga.paths import PROCESSED, RAW
 
 
 def _require(directory, names, command: str) -> None:
@@ -20,15 +19,15 @@ def _require(directory, names, command: str) -> None:
 def raw_graph() -> Data:
     _require(RAW, RAW_FILES, "download")
 
-    return NodeEmbeddingsDataset.build_graph()
+    return olga.build_graph()
 
 
 @pytest.fixture(scope="session")
 def splits() -> dict[str, Data]:
     _require(PROCESSED, PROCESSED_FILES, "process")
-    dataset = NodeEmbeddingsDataset()
+    _, views = olga.load()
 
-    return {name: dataset.split(name) for name in SPLITS}
+    return views
 
 
 @pytest.fixture(scope="session")
