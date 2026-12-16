@@ -4,9 +4,12 @@ version = "0.1.0"
 description = "Serves the nearest artists by name."
 requires-python = ">=3.12"
 dependencies = [
+  "fastapi>=0.168.1",
   "mlflow-skinny>=2.16,<2.17",  # newest line AzureML supports
   "numpy>=2.1",
   "pandas>=2.2",
+  "prometheus-fastapi-instrumentator>=8.1.1",
+  "uvicorn>=0.58.0",
 ]
 
 [build-system]

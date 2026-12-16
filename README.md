@@ -7,7 +7,7 @@ A PyTorch Geometric reimplementation of [Artist Similarity with Graph Neural Net
 The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/) of two packages, with one lock:
 
 - `training/`: trains the embeddings with torch, PyG, Lightning and Hydra.
-- `api/`: serves the nearest artists by name, with numpy, pandas and mlflow only.
+- `api/`: serves the nearest artists by name over FastAPI, with numpy, pandas and mlflow, no torch.
 
 The root installs both and holds the dev tools. `uv run poe` lists all the tasks.
 
@@ -90,6 +90,24 @@ To track into an AzureML workspace instead, set `MLFLOW_TRACKING_URI` to the wor
 az login
 uv run poe train --mlflow
 ```
+
+## Serving
+
+A tracked run that beats every registered version on test nDCG is registered as `art-sim`.
+Download a version from the server in `.env`, then serve it:
+
+```bash
+uv run poe pull-model 1   # into experiments/models/1
+uv run poe serve 1        # on http://127.0.0.1:8000, interactive docs at /docs
+```
+
+```bash
+curl "localhost:8000/similar?artist=Caribou&k=5"   # the 5 nearest artists of each artist with that name
+curl localhost:8000/health                         # the served version and the run that trained it
+curl localhost:8000/metrics                        # Prometheus metrics, with an unknown-artist counter
+```
+
+An unknown artist returns 404.
 
 ## Tests
 
