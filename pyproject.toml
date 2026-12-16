@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 authors = [{ name = "Christos Karanikolopoulos" }]
 
-dependencies = ["api", "training"]
+dependencies = ["inference", "training"]
 
 [dependency-groups]
 dev = [
@@ -25,11 +25,11 @@ version_provider = "uv"  # bumps the root's version in pyproject.toml and uv.loc
 annotated_tag = true
 tag_format = "v$version"
 major_version_zero = true
-version_files = ["training/pyproject.toml:^version", "api/pyproject.toml:^version"]
+version_files = ["training/pyproject.toml:^version", "inference/pyproject.toml:^version"]
 pre_bump_hooks = ["uv lock"]
 
 [tool.poe]
-include = ["tasks/qa.toml", "tasks/train.toml", "tasks/api.toml"]
+include = ["tasks/qa.toml", "tasks/train.toml", "tasks/inference.toml"]
 
 [tool.pytest]
 strict = true
@@ -40,8 +40,8 @@ package = false
 default-groups = ["dev"]
 
 [tool.uv.workspace]
-members = ["training", "api"]
+members = ["training", "inference"]
 
 [tool.uv.sources]
 training = { workspace = true }
-api = { workspace = true }
+inference = { workspace = true }

@@ -7,7 +7,7 @@ A PyTorch Geometric reimplementation of [Artist Similarity with Graph Neural Net
 The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/) of two packages, with one lock:
 
 - `training/`: trains the embeddings with torch, PyG, Lightning and Hydra.
-- `api/`: serves the nearest artists by name over FastAPI, with numpy, pandas and mlflow, no torch.
+- `inference/`: serves the nearest artists by name over FastAPI, with numpy, pandas and mlflow, no torch.
 
 The root installs both and holds the dev tools. `uv run poe` lists all the tasks.
 

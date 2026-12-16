@@ -1,5 +1,5 @@
 [project]
-name = "api"
+name = "inference"
 version = "0.1.0"
 description = "Serves the nearest artists by name."
 requires-python = ">=3.12"

@@ -1,7 +1,7 @@
-[groups.api]
+[groups.inference]
 heading = "Serving"
 
-[groups.api.tasks.pull-model]
+[groups.inference.tasks.pull-model]
 help = "Download a registered art-sim version into experiments/models/<version> (MLFLOW_TRACKING_URI in .env)"
 cmd = "mlflow artifacts download -u models:/art-sim/${version} -d experiments/models/${version}"
 args = [{ name = "version", positional = true, required = true, help = "Registered version" }]
@@ -9,7 +9,7 @@ envfile = ".env"
 executor = { type = "uv", group = "azure" }
 verbosity = -1
 
-[groups.api.tasks.serve]
+[groups.inference.tasks.serve]
 help = "Serve a downloaded version (docs at /docs)"
 cmd = """
 env MODEL_DIR=experiments/models/${version} MODEL_VERSION=${version}
