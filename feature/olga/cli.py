@@ -50,7 +50,10 @@ def fetch(limit: int | None = None, rate_limit: float = 1.0) -> None:
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    logging.basicConfig(level=logging.INFO, format="[%(levelname)s - %(name)s] %(message)s")
+    logging.basicConfig(
+        level=logging.INFO,
+        format="[%(levelname)s - %(name)s] [%(filename)s:%(lineno)d] %(message)s",
+    )
 
     parser = argparse.ArgumentParser(prog="data", description="Drive a single data stage.")
     commands = parser.add_subparsers(dest="command", required=True)
