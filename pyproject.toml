@@ -37,7 +37,7 @@ pre_bump_hooks = ["uv lock"]
 include = [
   "tasks/qa.toml",
   "tasks/feature.toml",
-  "tasks/train.toml",
+  "tasks/training.toml",
   "tasks/inference.toml",
   "tasks/azure.toml",
 ]

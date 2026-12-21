@@ -7,8 +7,9 @@ A tracked run that beats every registered version on test nDCG is registered as 
 Download a version from the server in `.env`, then serve it:
 
 ```bash
-uv run poe pull-model X   # into experiments/models/X
-uv run poe serve X        # on http://127.0.0.1:8000, interactive docs at /docs
+uv run poe model pull X     # into experiments/models/X
+uv run poe serve X          # on http://127.0.0.1:8000, interactive docs at /docs
+uv run poe model remove X   # delete the download, the registry keeps it
 ```
 
 ```bash

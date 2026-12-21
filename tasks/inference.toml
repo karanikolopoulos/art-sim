@@ -1,22 +1,35 @@
 [groups.inference]
-heading = "Serving"
+heading = "Inference"
 
-[groups.inference.tasks.pull-model]
-help = "Download a registered art-sim version into experiments/models/<version> (MLFLOW_TRACKING_URI in .env)"
-cmd = "mlflow artifacts download -u models:/art-sim/${version} -d experiments/models/${version}"
-args = [{ name = "version", positional = true, required = true, help = "Registered version" }]
+[groups.inference.tasks.model]
+help = "Download or remove a registered version"
+control.expr = "command"
+args = [
+  { name = "command", positional = true, required = true, choices = ["pull", "remove"] },
+  { name = "version", positional = true, required = true, type = "integer", help = "Registered version" },
+]
 envfile = ".env"
 executor = { type = "uv", group = "azure" }
 verbosity = -1
 
+[[groups.inference.tasks.model.switch]]
+case = "pull"
+cmd = "mlflow artifacts download -u models:/art-sim/${version} -d experiments/models/${version}"
+
+[[groups.inference.tasks.model.switch]]
+case = "remove"
+script = "poethepoet.scripts:rm(f'experiments/models/{version}', verbosity=1)"
+
+[groups.inference.tasks._model-dir]
+cmd = "find experiments/models/${version} -name MLmodel -printf %h"
+args = [{ name = "version", positional = true, required = true }]
+
 [groups.inference.tasks.serve]
 help = "Serve a downloaded version (docs at /docs)"
-cmd = """
-env MODEL_DIR=experiments/models/${version} MODEL_VERSION=${version}
-  uvicorn serving.app:app --host ${host} --port ${port}
-"""
+cmd = "env MODEL_VERSION=${version} uvicorn serving.app:app --host ${host} --port ${port}"
+uses = { MODEL_DIR = "_model-dir ${version}" }
 args = [
-  { name = "version", positional = true, required = true, help = "Version downloaded with pull-model" },
+  { name = "version", positional = true, required = true, help = "Version downloaded with `model pull`" },
   { name = "host", default = "127.0.0.1", help = "Address to listen on (0.0.0.0 for other machines)" },
   { name = "port", type = "integer", default = 8000, help = "Port to listen on" },
 ]

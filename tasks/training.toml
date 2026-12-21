@@ -1,7 +1,7 @@
-[groups.train]
+[groups.training]
 heading = "Training"
 
-[groups.train.tasks.train]
+[groups.training.tasks.train]
 help = "Train, tracked with --mlflow (other Hydra overrides go last, e.g. `poe train --epochs 10 model.front.num_blocks=2`)"
 cmd = """
 train
@@ -30,13 +30,13 @@ executor = { type = "uv", group = "azure" }
 use_exec = true
 verbosity = -1
 
-[groups.train.tasks.digest]
+[groups.training.tasks.digest]
 help = "Print the run name, which ends in the config digest (Hydra overrides as in train)"
 cmd = "train --cfg job --package run_name --resolve ${overrides}"
 args = [{ name = "overrides", positional = true, multiple = true, default = "" }]
 verbosity = -1
 
-[groups.train.tasks.mlflow]
+[groups.training.tasks.mlflow]
 help = "Start the local MLflow tracking server"
 cmd = """
 uvx mlflow@${version} server
