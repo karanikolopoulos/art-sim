@@ -62,7 +62,7 @@ class Model(L.LightningModule):
     def training_step(self, batch, batch_idx: int) -> Tensor:
         loss, _ = self._step(batch)
 
-        self.log("train/loss", loss, batch_size=batch.batch_size)
+        self.log("train/loss", loss, on_step=False, on_epoch=True, batch_size=batch.batch_size)
         self.log("lr", self.lr_schedulers().get_last_lr()[0], prog_bar=True)
 
         return loss

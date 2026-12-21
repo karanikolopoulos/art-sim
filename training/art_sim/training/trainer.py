@@ -28,16 +28,13 @@ def setup_callbacks(config: DictConfig, run_dir: Path) -> list[L.Callback]:
             save_last=True,
             enable_version_counter=False,
         ),
-        MetricsTable(),
-        JointNeighborhood(),
-        EmbeddingWriter(),
-        Tracking(),
     ]
 
+    # before the table, so its patience column counts the epoch it shows
     if config.train.patience:
         callbacks.append(EarlyStopping(monitor="val/ndcg", patience=config.train.patience, mode="max"))
 
-    return callbacks
+    return [*callbacks, MetricsTable(), JointNeighborhood(), EmbeddingWriter(), Tracking()]
 
 
 def setup_loggers(config: DictConfig, run_dir: Path) -> list[Logger]:
