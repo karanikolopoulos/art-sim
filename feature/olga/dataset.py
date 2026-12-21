@@ -1,4 +1,6 @@
+import hashlib
 import logging
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -7,30 +9,39 @@ import torch_geometric.utils as pyg_utils
 from numpy.typing import NDArray
 from torch_geometric.data import Data, download_url
 
-from olga.paths import PROCESSED, RAW
+from olga.constants import (
+    ARTISTS,
+    ARTISTS_COMMIT,
+    ARTISTS_URL,
+    OLGA_COMMIT,
+    OLGA_URL,
+    PROCESSED,
+    PROCESSED_FILES,
+    RANDOM_FEATURES_SEED,
+    RAW,
+    RAW_FILES,
+)
 from olga.splits import SPLITS, prepare, train_val_test_split
 
 logger = logging.getLogger(__name__)
 
-# https://gitlab.com/fdlm/olga, pinned to the commit that published the graph
-OLGA_URL = "https://gitlab.com/fdlm/olga/-/raw/{commit}/{name}"
-OLGA_COMMIT = "f59f097"
 
-RAW_FILES = (
-    "olga.csv",
-    "acousticbrainz.npy",
-    "artist_connections.npz",
-    "train_mask.npz",
-    "val_mask.npz",
-    "test_mask.npz",
-)
-PROCESSED_FILES = ("graph.pt", "splits.pt")
+# what a run trains on: the OLGA files and the MusicBrainz names the served model returns
+DATA_FILES = (*(RAW / name for name in RAW_FILES), ARTISTS)
+
+
+def data_digest(paths: Sequence[Path] = DATA_FILES) -> str:
+    """Eight hex characters that change whenever any of the files does."""
+    digest = hashlib.sha256()
+    for path in paths:
+        with path.open("rb") as file:
+            digest.update(hashlib.file_digest(file, "sha256").digest())
+
+    return digest.hexdigest()[:8]
+
 
 # node level tensors are shared between splits, so only these are stored per split
 SPLIT_ATTRS = ("edge_index", "neighbors", "hidden", "hidden_nodes")
-
-# seeds the random features of the ablation baseline
-RANDOM_FEATURES_SEED = 2023
 
 
 def _load_sparse(path: Path | str) -> tuple[NDArray, NDArray, tuple[int, int]]:
@@ -49,6 +60,11 @@ def download(raw_dir: Path | str = RAW) -> None:
     for name in RAW_FILES:
         logger.info("Downloading %s", name)
         download_url(OLGA_URL.format(commit=OLGA_COMMIT, name=name), str(raw_dir))
+
+
+def fetch(path: Path = ARTISTS) -> None:
+    """Fetch the artist metadata from Hugging Face."""
+    download_url(ARTISTS_URL.format(commit=ARTISTS_COMMIT), str(path.parent), filename=path.name)
 
 
 def build_graph(raw_dir: Path | str = RAW) -> Data:

@@ -5,8 +5,8 @@ from torch_geometric.data import Data
 from torch_geometric.loader import NeighborLoader
 from torch_geometric.transforms import BaseTransform
 
-import olga
 from art_sim.data.transforms import CalculatePositivesNegatives
+from olga.dataset import load
 
 
 class ArtistDataModule(L.LightningDataModule):
@@ -17,7 +17,7 @@ class ArtistDataModule(L.LightningDataModule):
         self.config = config
 
     def setup(self, stage: str | None = None) -> None:
-        self.graph, views = olga.load(features=self.config.model.features)
+        self.graph, views = load(features=self.config.model.features)
         self.num_nodes = self.graph.num_nodes
 
         self.train_data, self.val_data, self.test_data = views["train"], views["val"], views["test"]

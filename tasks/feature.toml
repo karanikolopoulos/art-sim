@@ -1,0 +1,26 @@
+[groups.feature]
+heading = "Feature"
+
+[groups.feature.tasks.data]
+help = "Build the data with DVC, or sync it with Azure"
+control.expr = "command"
+args = [
+  { name = "command", positional = true, choices = ["download", "fetch", "process", "pull", "push"] },
+]
+executor = { type = "uv", group = "data" }
+
+[[groups.feature.tasks.data.switch]]
+case = ["download", "fetch", "process"]
+cmd = "dvc repro ${command}"
+
+[[groups.feature.tasks.data.switch]]
+case = ["pull", "push"]
+cmd = "dvc ${command}"
+
+[[groups.feature.tasks.data.switch]]
+cmd = "dvc repro"
+
+[groups.feature.tasks.olga-commit]
+help = "Print the pinned OLGA commit (the CI cache key for the downloaded files)"
+cmd = "python -c 'from olga.constants import OLGA_COMMIT; print(OLGA_COMMIT)'"
+verbosity = -1

@@ -68,10 +68,10 @@ jobs:
 
       - name: Download the OLGA files
         if: steps.olga-cache.outputs.cache-hit != 'true'
-        run: uv run poe data download
+        run: uv run data download
 
       - name: Build the graph and splits
-        run: uv run poe data process
+        run: uv run data process
 
       - name: Run the tests
         run: uv run poe test

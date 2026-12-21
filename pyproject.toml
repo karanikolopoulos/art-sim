@@ -17,6 +17,7 @@ dev = [
   "ruff>=0.17",
 ]
 azure = ["azureml-mlflow>=1.62"]
+data = ["dvc[azure]>=3.67.1"]
 notebooks = ["ipykernel>=7.0", "matplotlib>=3.10", "networkx>=3.5", "seaborn>=0.13"]
 
 [tool.commitizen]
@@ -33,7 +34,13 @@ version_files = [
 pre_bump_hooks = ["uv lock"]
 
 [tool.poe]
-include = ["tasks/qa.toml", "tasks/train.toml", "tasks/inference.toml"]
+include = [
+  "tasks/qa.toml",
+  "tasks/feature.toml",
+  "tasks/train.toml",
+  "tasks/inference.toml",
+  "tasks/azure.toml",
+]
 
 [tool.pytest]
 strict = true

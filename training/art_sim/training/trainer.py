@@ -1,13 +1,20 @@
+import os
 from pathlib import Path
 
 import lightning as L
 import mlflow
+import torch
 from hydra.core.hydra_config import HydraConfig
 from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint
 from lightning.pytorch.loggers import CSVLogger, Logger, MLFlowLogger
 from omegaconf import DictConfig
 
 from art_sim.training.callbacks import EmbeddingWriter, JointNeighborhood, MetricsTable, Tracking
+
+
+def setup_torch(seed: int) -> None:
+    L.seed_everything(seed, workers=True)
+    torch.set_float32_matmul_precision(os.getenv("MATMUL_PRECISION", "highest"))
 
 
 def setup_callbacks(config: DictConfig, run_dir: Path) -> list[L.Callback]:

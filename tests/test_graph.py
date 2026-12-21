@@ -1,7 +1,7 @@
 import torch
 from torch_geometric.data import Data
 
-from olga.paths import PaperStats
+from olga.constants import PaperStats
 from olga.splits import SPLITS, prepare
 
 

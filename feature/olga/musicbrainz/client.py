@@ -22,6 +22,13 @@ RETRIABLE = frozenset({
     HTTPStatus.GATEWAY_TIMEOUT,
 })  # fmt: skip
 
+# seconds: the server sheds load for a few seconds at a time, so many short waits beat a few long ones
+MAX_BACKOFF = 10
+
+
+class MusicBrainzUnavailable(Exception):
+    """A request kept failing for a transient reason, so it says nothing about the entity."""
+
 
 def is_retriable(error: urllib.error.URLError | TimeoutError) -> bool:
     return not isinstance(error, urllib.error.HTTPError) or error.code in RETRIABLE
@@ -36,7 +43,7 @@ class MusicBrainzClient:
         retries: Attempts per request before giving up.
     """
 
-    def __init__(self, user_agent: str = USER_AGENT, rate_limit: float = 1.0, retries: int = 3) -> None:
+    def __init__(self, user_agent: str = USER_AGENT, rate_limit: float = 1.0, retries: int = 10) -> None:
         self.user_agent = user_agent
         self.rate_limit = rate_limit
         self.retries = retries
@@ -54,7 +61,10 @@ class MusicBrainzClient:
             params: Query parameters, `fmt` is added.
 
         Returns:
-            The decoded response, or None when it cannot be fetched.
+            The decoded response, or None when MusicBrainz rejects the request, as for an unknown id.
+
+        Raises:
+            MusicBrainzUnavailable: Every attempt failed for a transient reason.
         """
         request = self._request(entity, params)
 
@@ -69,10 +79,10 @@ class MusicBrainzClient:
                     return None
 
                 logger.warning("%s failed (attempt %d/%d): %s", entity, attempt, self.retries, error)
-                time.sleep(self.rate_limit * attempt)  # chill
+                if attempt < self.retries:
+                    time.sleep(min(2**attempt, MAX_BACKOFF))
 
-        logger.error("%s gave up after %d attempts", entity, self.retries)
-        return None
+        raise MusicBrainzUnavailable(f"{entity} gave up after {self.retries} attempts")
 
     def _request(self, entity: str, params: dict[str, str | int]) -> urllib.request.Request:
         query = urllib.parse.urlencode({**params, "fmt": "json"})

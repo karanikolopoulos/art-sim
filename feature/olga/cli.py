@@ -4,9 +4,8 @@ from collections.abc import Sequence
 
 import pandas as pd
 
-from olga import dataset
+from olga.constants import ARTISTS, PROCESSED, RAW, RAW_FILES
 from olga.musicbrainz import ArtistRetriever, MusicBrainzClient
-from olga.paths import PROCESSED, RAW
 
 logger = logging.getLogger(__name__)
 
@@ -22,19 +21,32 @@ def _require_raw(*names: str) -> None:
 
 def download() -> None:
     """Fetch the OLGA files from GitLab into data/raw."""
+    # imported here, so `scrape` runs without loading torch
+    from olga import dataset
+
     dataset.download()
     logger.info("Raw files in %s", RAW)
 
 
 def process() -> None:
     """Build the graph and the split tensors into data/processed."""
-    _require_raw(*dataset.RAW_FILES)
+    from olga import dataset
+
+    _require_raw(*RAW_FILES)
     dataset.build()
     logger.info("Processed files in %s", PROCESSED)
 
 
-def fetch(limit: int | None = None, rate_limit: float = 1.0) -> None:
-    """Look up artist names on MusicBrainz.
+def fetch() -> None:
+    """Fetch the artist metadata from Hugging Face into data/artists.json."""
+    from olga import dataset
+
+    dataset.fetch()
+    logger.info("Artist metadata in %s", ARTISTS)
+
+
+def scrape(limit: int | None = None, rate_limit: float = 1.0) -> None:
+    """Collect the artist metadata from MusicBrainz into data/huggingface, resuming an earlier run.
 
     Args:
         limit: Fetch only the first N artists (100 at a time).
@@ -61,9 +73,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     commands.add_parser("download", help=download.__doc__)
     commands.add_parser("process", help=process.__doc__)
 
-    fetch_parser = commands.add_parser("fetch", help="Look up artist names on MusicBrainz.")
-    fetch_parser.add_argument("--limit", type=int, default=None, help="fetch only the first N artists")
-    fetch_parser.add_argument("--rate-limit", type=float, default=1.0, help="minimum seconds between requests")
+    commands.add_parser("fetch", help=fetch.__doc__)
+
+    scrape_parser = commands.add_parser("scrape", help="Collect the artist metadata from MusicBrainz.")
+    scrape_parser.add_argument("--limit", type=int, default=None, help="fetch only the first N artists")
+    scrape_parser.add_argument("--rate-limit", type=float, default=1.0, help="minimum seconds between requests")
 
     args = parser.parse_args(argv)
 
@@ -73,4 +87,6 @@ def main(argv: Sequence[str] | None = None) -> None:
         case "process":
             process()
         case "fetch":
-            fetch(limit=args.limit, rate_limit=args.rate_limit)
+            fetch()
+        case "scrape":
+            scrape(limit=args.limit, rate_limit=args.rate_limit)

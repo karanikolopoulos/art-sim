@@ -2,10 +2,9 @@ import pytest
 from torch_geometric.data import Data
 from torch_geometric.loader import NeighborLoader
 
-import olga
 from art_sim.data.transforms import CalculatePositivesNegatives
-from olga.dataset import PROCESSED_FILES, RAW_FILES
-from olga.paths import PROCESSED, RAW
+from olga.constants import PROCESSED, PROCESSED_FILES, RAW, RAW_FILES
+from olga.dataset import build_graph, load
 
 
 def _require(directory, names, command: str) -> None:
@@ -19,13 +18,13 @@ def _require(directory, names, command: str) -> None:
 def raw_graph() -> Data:
     _require(RAW, RAW_FILES, "download")
 
-    return olga.build_graph()
+    return build_graph()
 
 
 @pytest.fixture(scope="session")
 def splits() -> dict[str, Data]:
     _require(PROCESSED, PROCESSED_FILES, "process")
-    _, views = olga.load()
+    _, views = load()
 
     return views
 

@@ -5,7 +5,7 @@ import mlflow
 
 from art_sim.training.export import log_similarity_model
 from art_sim.training.registry import register_if_better
-from art_sim.utils.tools import data_digest
+from olga.dataset import data_digest
 
 
 class Tracking(L.Callback):

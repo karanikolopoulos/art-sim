@@ -1,19 +1,14 @@
 import hashlib
 import json
 import logging
-import os
-from collections.abc import Sequence
 from pathlib import Path
 
-import lightning as L
-import torch
 from mlflow.utils.git_utils import get_git_commit
 from mlflow.utils.mlflow_tags import MLFLOW_GIT_COMMIT
 from omegaconf import DictConfig, OmegaConf
 
 from art_sim.utils.constants import ROOT
-from olga import OLGA_COMMIT, RAW_FILES
-from olga.paths import ARTISTS, RAW
+from olga.constants import OLGA_COMMIT
 
 logger = logging.getLogger(__name__)
 
@@ -21,11 +16,6 @@ logger = logging.getLogger(__name__)
 def setup_hydra() -> None:
     OmegaConf.register_new_resolver("get_run_name", get_run_name, replace=True)
     OmegaConf.register_new_resolver("get_tags", get_tags, replace=True)
-
-
-def setup_torch(seed: int) -> None:
-    L.seed_everything(seed, workers=True)
-    torch.set_float32_matmul_precision(os.getenv("MATMUL_PRECISION", "highest"))
 
 
 def get_run_name(model: DictConfig, train: DictConfig) -> str:
@@ -53,20 +43,6 @@ def get_tags(model: DictConfig, train: DictConfig) -> dict[str, str | None]:
         # MLflow looks for the commit next to the entry point (gitignored)
         MLFLOW_GIT_COMMIT: get_git_commit(str(ROOT)),
     }
-
-
-# what a run trains on: the OLGA files and the MusicBrainz names the served model returns
-DATA_FILES = (*(RAW / name for name in RAW_FILES), ARTISTS)
-
-
-def data_digest(paths: Sequence[Path] = DATA_FILES) -> str:
-    """Eight hex characters that change whenever any of the files does."""
-    digest = hashlib.sha256()
-    for path in paths:
-        with path.open("rb") as file:
-            digest.update(hashlib.file_digest(file, "sha256").digest())
-
-    return digest.hexdigest()[:8]
 
 
 def get_last_checkpoint(log_dir: Path, resume: bool) -> str | None:

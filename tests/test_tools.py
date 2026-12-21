@@ -5,7 +5,8 @@ import torch
 from omegaconf import OmegaConf
 
 from art_sim.training.callbacks import EmbeddingWriter
-from art_sim.utils.tools import data_digest, get_run_name
+from art_sim.utils.tools import get_run_name
+from olga.dataset import data_digest
 
 
 def test_embeddings_are_written_in_node_order(tmp_path: Path) -> None:

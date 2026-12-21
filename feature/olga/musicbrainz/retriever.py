@@ -5,9 +5,9 @@ from functools import cached_property
 from itertools import batched
 from pathlib import Path
 
-from olga.musicbrainz.client import MusicBrainzClient
+from olga.constants import SCRAPED
+from olga.musicbrainz.client import MusicBrainzClient, MusicBrainzUnavailable
 from olga.musicbrainz.records import is_current, shape
-from olga.paths import ARTISTS
 
 logger = logging.getLogger(__name__)
 
@@ -35,10 +35,15 @@ class ArtistRetriever:
             mbids: At most `PAGE_SIZE` MusicBrainz artist ids.
 
         Returns:
-            The artists the search returned, keyed by id.
+            The artists the search returned, keyed by id. Empty when the search is unavailable.
         """
         query = " OR ".join(f"arid:{mbid}" for mbid in mbids)
-        page = self.client.get("artist/", query=query, limit=len(mbids))
+        try:
+            page = self.client.get("artist/", query=query, limit=len(mbids))
+        except MusicBrainzUnavailable as error:
+            logger.warning("%s, its ids are looked up one by one at the end", error)
+            return {}
+
         if page is None:
             return {}
 
@@ -51,13 +56,13 @@ class ArtistRetriever:
             mbid: MusicBrainz artist id.
 
         Returns:
-            The stored record, or None when the id cannot be fetched.
+            The stored record, or None when MusicBrainz no longer has the id.
         """
         artist = self.client.get(f"artist/{mbid}", inc="tags")
 
         return None if artist is None else shape(artist, self.genres)
 
-    def run(self, mbids: Iterable[str], path: Path = ARTISTS, checkpoint_every: int = 10) -> dict[str, dict]:
+    def run(self, mbids: Iterable[str], path: Path = SCRAPED, checkpoint_every: int = 10) -> dict[str, dict]:
         """Fetch every id not already stored in `path`, and write the result back.
 
         Args:
@@ -71,16 +76,18 @@ class ArtistRetriever:
         artists = self.load(path)
         pending = self._pending(mbids, artists)
 
-        missed = self._fetch_pages(pending, artists, path, checkpoint_every)
-        self._fetch_missed(missed, artists)
+        try:
+            missed = self._fetch_pages(pending, artists, path, checkpoint_every)
+            self._fetch_missed(missed, artists)
+        finally:
+            self._save(artists, path)
 
-        self._save(artists, path)
         logger.info("Done. %d artists in %s", len(artists), path)
 
         return artists
 
     @staticmethod
-    def load(path: Path = ARTISTS) -> dict[str, dict]:
+    def load(path: Path = SCRAPED) -> dict[str, dict]:
         """Read the checkpoint, or return an empty mapping when there is none."""
         if not Path(path).exists():
             return {}

@@ -7,7 +7,7 @@ A PyTorch Geometric reimplementation of [Artist Similarity with Graph Neural Net
 The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/) of three packages, one per
 pipeline, with one lock:
 
-- `feature/`: downloads OLGA, fetches the artist names and builds the graph and its splits into `data/`.
+- `feature/`: downloads OLGA and the artist metadata, and builds the graph and its splits into `data/`.
 - `training/`: trains the embeddings on what `feature` built, with torch, PyG, Lightning and Hydra.
 - `inference/`: serves the nearest artists by name over FastAPI, with numpy, pandas and mlflow, no torch.
 
@@ -27,13 +27,25 @@ uv sync --all-packages --no-default-groups --group dev --group cpu
 
 ## Data
 
-Training reads the processed data and never builds it, so run the stages first:
+The feature pipeline is three [DVC](https://dvc.org) stages in `dvc.yaml`: `download` (the OLGA files, pinned to a
+commit), `fetch` (the artist metadata, pinned to a commit of
+[olga-musicbrainz](https://huggingface.co/datasets/chriskara/olga-musicbrainz) on Hugging Face) and `process` (the graph
+and its splits). DVC reruns only the stages whose inputs changed, and `dvc.lock` records what each produced, so a git
+commit pins its data. Training reads `data/processed` and never builds it.
 
 ```bash
-uv run poe data download   # OLGA files into data/raw
-uv run poe data process    # graph and split tensors into data/processed
-uv run poe data fetch      # artist names from MusicBrainz into data/artists.json
+uv run poe data            # build what is missing or out of date
+uv run poe data process    # up to one stage
+uv run poe data pull       # or download the data dvc.lock names from the Azure remote
+uv run poe data push       # upload newly built data
 ```
+
+The remote is the `dvc` container in the AzureML workspace's storage account. Pulling and pushing need `az login`
+and the Storage Blob Data Contributor role, which `uv run poe storage setup` grants and `uv run poe storage status`
+checks.
+
+`uv run data scrape` collects the artist metadata from MusicBrainz into `data/huggingface/`, in about 10 minutes. It is
+only needed to publish a new version of the dataset, whose commit then goes in `ARTISTS_COMMIT`.
 
 ## Training
 
@@ -58,6 +70,7 @@ Named arguments:
 uv run poe train
 uv run poe train --epochs 10 --lr 0.001 --features random
 uv run poe train -m model.front.num_blocks=0,1,2,3   # sweep
+uv run poe digest train.epochs=10                    # the run name a config gets, ending in its digest
 ```
 
 Each run writes its checkpoints, metrics, test scores and embeddings to `experiments/<features>/<run_name>/`.

@@ -1,0 +1,26 @@
+stages:
+  download:
+    cmd: data download
+    params:
+      - feature/olga/constants.py:
+          - OLGA_COMMIT
+    outs:
+      - data/raw
+  fetch:
+    cmd: data fetch
+    params:
+      - feature/olga/constants.py:
+          - ARTISTS_COMMIT
+    outs:
+      - data/artists.json
+  process:
+    cmd: data process
+    deps:
+      - data/raw
+      - feature/olga/dataset.py
+      - feature/olga/splits.py
+    params:
+      - feature/olga/constants.py:
+          - RANDOM_FEATURES_SEED
+    outs:
+      - data/processed
