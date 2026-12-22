@@ -19,8 +19,11 @@ venv/
 # Generated
 data/*
 !data/.gitkeep
-experiments/*
-!experiments/.gitkeep
+training/runs/
+training/mlflow/
+inference/models/
+# MLflow's default store, created when no tracking server is set
+mlruns/
 
 # Docs
 docs/

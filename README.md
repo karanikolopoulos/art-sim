@@ -26,7 +26,7 @@ cp .env.example .env
 uv run poe data             # download the data and build the graph
 uv run poe mlflow           # tracking server, in its own terminal
 uv run poe train --mlflow   # train, and register the best model
-uv run poe model pull X     # download registered version X
+uv run poe model pull       # download the champion, printing its version X
 uv run poe serve X          # serve it on http://127.0.0.1:8000
 ```
 

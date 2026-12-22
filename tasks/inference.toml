@@ -2,11 +2,11 @@
 heading = "Inference"
 
 [groups.inference.tasks.model]
-help = "Download or remove a registered version"
+help = "Download a registered version, the champion by default, or remove a download"
 control.expr = "command"
 args = [
   { name = "command", positional = true, required = true, choices = ["pull", "remove"] },
-  { name = "version", positional = true, required = true, type = "integer", help = "Registered version" },
+  { name = "version", positional = true, type = "integer", help = "Registered version (default: the highest test nDCG)" },
 ]
 envfile = ".env"
 executor = { type = "uv", group = "azure" }
@@ -14,14 +14,20 @@ verbosity = -1
 
 [[groups.inference.tasks.model.switch]]
 case = "pull"
-cmd = "mlflow artifacts download -u models:/art-sim/${version} -d experiments/models/${version}"
+shell = """
+version=${version:-$(python -m serving.registry)} || exit 1
+mlflow artifacts download -u "models:/art-sim/$version" -d "inference/models/$version"
+"""
 
 [[groups.inference.tasks.model.switch]]
 case = "remove"
-script = "poethepoet.scripts:rm(f'experiments/models/{version}', verbosity=1)"
+shell = """
+[ -n "$version" ] || { echo "Give the version to remove" >&2; exit 1; }
+rm -r "inference/models/$version"
+"""
 
 [groups.inference.tasks._model-dir]
-cmd = "find experiments/models/${version} -name MLmodel -printf %h"
+cmd = "find inference/models/${version} -name MLmodel -printf %h"
 args = [{ name = "version", positional = true, required = true }]
 
 [groups.inference.tasks.serve]

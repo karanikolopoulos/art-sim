@@ -3,19 +3,9 @@ import logging
 import mlflow
 from mlflow.entities.model_registry import ModelVersion
 
+from serving.registry import MODEL_NAME, best_version, test_ndcg
+
 logger = logging.getLogger(__name__)
-
-MODEL_NAME = "art-sim"
-
-
-def test_ndcg(run_id: str) -> float:
-    return mlflow.MlflowClient().get_run(run_id).data.metrics["test/ndcg"]
-
-
-def best_version() -> ModelVersion | None:
-    """The registered version whose run has the highest test nDCG."""
-    versions = mlflow.MlflowClient().search_model_versions(f"name='{MODEL_NAME}'")
-    return max(versions, key=lambda version: test_ndcg(version.run_id), default=None)
 
 
 def register_if_better(run_id: str) -> ModelVersion | None:

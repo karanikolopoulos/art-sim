@@ -4,9 +4,9 @@ defaults:
 
 output_subdir: null
 run:
-  dir: experiments/${model.features}/${run_name}
+  dir: training/runs/${model.features}/${run_name}
 sweep:
-  dir: experiments
+  dir: training/runs
   subdir: ${model.features}/${run_name}
 callbacks:
   job:

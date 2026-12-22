@@ -2,7 +2,8 @@ from pathlib import Path
 
 import mlflow
 
-from art_sim.training.registry import best_version, register_if_better
+from art_sim.training.registry import register_if_better
+from serving.registry import best_version
 
 
 def test_only_a_run_that_beats_every_registered_version_is_registered(tmp_path: Path) -> None:

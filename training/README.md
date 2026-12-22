@@ -29,14 +29,14 @@ uv run poe train -m model.front.num_blocks=0,1,2,3   # sweep
 uv run poe digest train.epochs=10                    # the run name a config gets, ending in its digest
 ```
 
-Each run writes its checkpoints, metrics, test scores and embeddings to `experiments/<features>/<run_name>/`.
+Each run writes its checkpoints, metrics, test scores and embeddings to `training/runs/<features>/<run_name>/`.
 
 ## Tracking
 
 MLflow is off by default. Start the local server in its own environment and terminal:
 
 ```bash
-uv run poe mlflow   # MLflow 3.18.0 over experiments/mlflow/ on port 5000; `poe --help mlflow` lists the options
+uv run poe mlflow   # MLflow 3.18.0 over training/mlflow/ on port 5000; `poe --help mlflow` lists the options
 ```
 
 Then train with tracking on:
