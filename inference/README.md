@@ -21,3 +21,13 @@ curl localhost:8000/metrics                        # Prometheus metrics, with an
 ```
 
 An unknown artist returns 404.
+
+## Docker
+
+The image holds the API and one downloaded version, so a container needs no registry or Azure access. It installs only
+this package, with no torch.
+
+```bash
+uv run poe image X    # tagged art-sim:vX
+docker run --rm -p 8000:8000 art-sim:vX
+```

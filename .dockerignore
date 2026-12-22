@@ -1,0 +1,7 @@
+*
+!uv.lock
+!pyproject.toml
+!inference/pyproject.toml
+!inference/serving
+!inference/models
+**/__pycache__
