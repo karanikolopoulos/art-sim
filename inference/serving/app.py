@@ -6,6 +6,7 @@ from typing import Annotated
 import mlflow
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import Counter
 from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, Field
@@ -48,6 +49,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
 
 
 app = FastAPI(title="Artist similarity", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=["*"])  # any page can call this public, read-only API
 Instrumentator().instrument(app).expose(app, include_in_schema=False)
 
 

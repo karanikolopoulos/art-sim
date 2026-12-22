@@ -24,6 +24,9 @@ ignore = [
 [lint.pydocstyle]
 convention = "google"
 
+[lint.isort]
+known-third-party = ["mlflow"]  # training/mlflow holds the local server's files
+
 [lint.per-file-ignores]
 "**/__init__.py" = ["F401"]  # unused-import
 
