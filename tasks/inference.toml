@@ -2,13 +2,14 @@
 heading = "Inference"
 
 [groups.inference.tasks.model]
-help = "Download a registered version, the champion by default, or remove a download"
+help = "Download a registered version, remove a download, or print the champion's version"
 control.expr = "command"
 args = [
-  { name = "command", positional = true, required = true, choices = ["pull", "remove"] },
-  { name = "version", positional = true, type = "integer", help = "Registered version (default: the highest test nDCG)" },
+  { name = "command", positional = true, required = true, choices = ["pull", "remove", "champion"] },
+  { name = "version", positional = true, type = "integer", help = "Registered version (default: the champion, with the highest test nDCG)" },
 ]
-envfile = ".env"
+envfile.optional = [".env"]
+env = { PYTHONPATH = "inference" }
 executor = { type = "uv", group = "azure" }
 verbosity = -1
 
@@ -26,6 +27,10 @@ shell = """
 rm -r "inference/models/$version"
 """
 
+[[groups.inference.tasks.model.switch]]
+case = "champion"
+cmd = "python -m serving.registry"
+
 [groups.inference.tasks._model-dir]
 cmd = "find inference/models/${version} -name MLmodel -printf %h"
 args = [{ name = "version", positional = true, required = true }]
@@ -40,14 +45,3 @@ args = [
   { name = "port", type = "integer", default = 8000, help = "Port to listen on" },
 ]
 use_exec = true
-
-[groups.inference.tasks.image]
-help = "Build the API image with a downloaded version, tagged art-sim:v<version>"
-cmd = """
-docker build -f inference/Dockerfile .
-  --build-arg MODEL_DIR=${MODEL_DIR}
-  --build-arg MODEL_VERSION=${version}
-  -t art-sim:v${version}
-"""
-uses = { MODEL_DIR = "_model-dir ${version}" }
-args = [{ name = "version", positional = true, required = true, help = "Version downloaded with `model pull`" }]
