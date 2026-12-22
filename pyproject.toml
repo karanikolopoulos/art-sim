@@ -39,6 +39,7 @@ include = [
   "tasks/feature.toml",
   "tasks/training.toml",
   "tasks/inference.toml",
+  "tasks/image.toml",
   "tasks/azure.toml",
 ]
 

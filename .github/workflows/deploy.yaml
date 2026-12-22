@@ -1,0 +1,60 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # signs in to Azure without a stored password
+
+concurrency: deploy
+
+env:
+  UV_NO_SYNC: "1" # uv run uses only what the job installed
+  REGISTRY: ${{ vars.REGISTRY }}
+  MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.12.19"
+          enable-cache: true
+
+      - name: Install tooling
+        # MLflow and the Azure plugin, no torch
+        run: uv sync --locked --only-group dev --only-group azure
+
+      - name: Sign in to Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Find the champion
+        run: |
+          version=$(uv run poe model champion)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Download the model
+        run: uv run poe model pull "$VERSION"
+
+      - name: Build the image
+        run: uv run poe image build "$VERSION"
+
+      - name: Try the image
+        run: uv run poe image try "$VERSION"
+
+      - name: Push the image
+        run: uv run poe image push "$VERSION"
+
+      - name: Make it the image the app runs
+        run: uv run poe image promote "v$VERSION-${GITHUB_SHA::7}"

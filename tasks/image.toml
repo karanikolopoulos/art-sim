@@ -1,0 +1,58 @@
+[groups.image]
+heading = "Docker image"
+
+[groups.image.tasks._build]
+cmd = """
+docker build -f inference/Dockerfile .
+  --build-arg MODEL_DIR=${MODEL_DIR}
+  --build-arg MODEL_VERSION=${version}
+  -t art-sim:v${version}
+"""
+uses = { MODEL_DIR = "_model-dir ${version}" }
+args = [{ name = "version", positional = true, required = true }]
+
+[groups.image.tasks._commit]
+cmd = "git rev-parse --short=7 HEAD"
+
+[groups.image.tasks._push]
+sequence = [
+  { cmd = "docker tag art-sim:v${version} ${REGISTRY}/art-sim:v${version}-${COMMIT}" },
+  { cmd = "az acr login --name ${REGISTRY}" },
+  { cmd = "docker push ${REGISTRY}/art-sim:v${version}-${COMMIT}" },
+]
+uses = { COMMIT = "_commit" }
+args = [{ name = "version", positional = true, required = true }]
+
+[groups.image.tasks.image]
+help = "Build, try or push the API image of a version, or make a pushed image the champion"
+control.expr = "command"
+args = [
+  { name = "command", positional = true, required = true, choices = ["build", "try", "push", "promote"] },
+  { name = "version", positional = true, required = true, help = "Downloaded version, or the pushed tag to promote (v<version>-<commit>)" },
+]
+envfile.optional = [".env"]
+verbosity = -1
+
+[[groups.image.tasks.image.switch]]
+case = "build"
+ref = "_build ${version}"
+
+[[groups.image.tasks.image.switch]]
+case = "try"
+sequence = [
+  { cmd = "docker run --rm --detach --name art-sim-try --publish 8001:8000 art-sim:v${version}" },
+  { cmd = 'curl -sS --fail --retry 20 --retry-delay 1 --retry-all-errors "localhost:8001/similar?artist=Caribou&k=1"' },
+  { cmd = "docker stop art-sim-try" },
+]
+ignore_fail = "return_non_zero"
+
+[[groups.image.tasks.image.switch]]
+case = "push"
+ref = "_push ${version}"
+
+[[groups.image.tasks.image.switch]]
+case = "promote"  # edits at the registry, no download
+sequence = [
+  { cmd = "az acr login --name ${REGISTRY}" },
+  { cmd = "docker buildx imagetools create -t ${REGISTRY}/art-sim:champion ${REGISTRY}/art-sim:${version}" },
+]
