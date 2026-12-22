@@ -1,0 +1,48 @@
+schema: '2.0'
+stages:
+  download:
+    cmd: data download
+    params:
+      feature/olga/constants.py:
+        OLGA_COMMIT: f59f097
+    outs:
+    - path: data/raw
+      hash: md5
+      md5: 7db9a986e9f62b51a495d699b38cdf25.dir
+      size: 203008000
+      nfiles: 6
+  fetch:
+    cmd: data fetch
+    params:
+      feature/olga/constants.py:
+        ARTISTS_COMMIT: 637c31c2c81afc0ced0e8dbd0ab448dfebf48281
+    outs:
+    - path: data/artists.json
+      hash: md5
+      md5: 4317a5e1b7cf13308693467b7ca0628b
+      size: 8638104
+  process:
+    cmd: data process
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 7db9a986e9f62b51a495d699b38cdf25.dir
+      size: 203008000
+      nfiles: 6
+    - path: feature/olga/dataset.py
+      hash: md5
+      md5: af7c26c178b03e8f4b70761729deea5a
+      size: 5599
+    - path: feature/olga/splits.py
+      hash: md5
+      md5: 04249aa3ab9b0e9f6d9ebd9357aa49d5
+      size: 7600
+    params:
+      feature/olga/constants.py:
+        RANDOM_FEATURES_SEED: 2023
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 5adfd1d7318170bb212d4ca11d4221a7.dir
+      size: 424771954
+      nfiles: 2

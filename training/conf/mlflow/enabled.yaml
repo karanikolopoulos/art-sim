@@ -1,0 +1,6 @@
+_target_: art_sim.training.tracking.mlflow_run
+experiment_name: art-sim
+tracking_uri: ${oc.env:MLFLOW_TRACKING_URI}
+run_name: ${run_name}
+run_id: null # continue this run, with runtime.resume=true
+tags: ${get_tags:${model}, ${train}}

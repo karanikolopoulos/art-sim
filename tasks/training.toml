@@ -1,0 +1,55 @@
+[groups.training]
+heading = "Training"
+
+[groups.training.tasks.train]
+help = "Train, tracked with --mlflow (other Hydra overrides go last, e.g. `poe train --epochs 10 model.front.num_blocks=2`)"
+cmd = """
+train
+  ${multirun:+-m}
+  ${features:+model.features=${features}}
+  ${epochs:+train.epochs=${epochs}}
+  ${batch_size:+train.batch_size=${batch_size}}
+  ${learning_rate:+train.learning_rate=${learning_rate}}
+  ${mlflow:+mlflow=enabled}
+  ${resume:+runtime.resume=true}
+  ${run_id:+mlflow.run_id=${run_id}}
+  ${overrides}
+"""
+args = [
+  { name = "features", choices = ["acousticbrainz", "random"], help = "Node features" },
+  { name = "epochs", type = "integer", help = "Maximum epochs" },
+  { name = "batch_size", options = ["--batch-size"], type = "integer", help = "Batch size" },
+  { name = "learning_rate", options = ["--lr"], type = "float", help = "Learning rate" },
+  { name = "mlflow", type = "boolean", help = "Track the run in MLflow (MLFLOW_TRACKING_URI in .env)" },
+  { name = "resume", type = "boolean", help = "Continue from the run directory's last checkpoint" },
+  { name = "run_id", options = ["--run-id"], help = "MLflow run to continue, with --mlflow --resume" },
+  { name = "multirun", options = ["-m", "--multirun"], type = "boolean", help = "Sweep over comma-separated values" },
+  { name = "overrides", positional = true, multiple = true, default = "", help = "Other Hydra overrides" },
+]
+executor = { type = "uv", group = "azure" }
+use_exec = true
+verbosity = -1
+
+[groups.training.tasks.digest]
+help = "Print the run name, which ends in the config digest (Hydra overrides as in train)"
+cmd = "train --cfg job --package run_name --resolve ${overrides}"
+args = [{ name = "overrides", positional = true, multiple = true, default = "" }]
+verbosity = -1
+
+[groups.training.tasks.mlflow]
+help = "Start the local MLflow tracking server"
+cmd = """
+uvx mlflow@${version} server
+  --backend-store-uri sqlite:///${db}
+  --artifacts-destination ${artifacts}
+  --host ${host}
+  --port ${port}
+"""
+args = [
+  { name = "db", default = "training/mlflow/mlflow.db", help = "SQLite file for runs and the registry" },
+  { name = "artifacts", default = "training/mlflow/artifacts", help = "Folder for logged artifacts" },
+  { name = "host", default = "127.0.0.1", help = "Address to listen on (0.0.0.0 for other machines)" },
+  { name = "port", type = "integer", default = 5000, help = "Port to listen on" },
+  { name = "version", default = "3.18.0", help = "MLflow server version" },
+]
+use_exec = true

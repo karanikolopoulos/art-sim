@@ -1,0 +1,46 @@
+version: 1
+
+formatters:
+  custom:
+    class: art_sim.utils.logger.Formatter
+
+handlers:
+  console:
+    class: logging.StreamHandler
+    level: INFO
+    formatter: custom
+    stream: ext://sys.stdout
+  file:
+    class: logging.FileHandler
+    level: INFO
+    formatter: custom
+    filename: ${hydra.runtime.output_dir}/${hydra.job.name}.log
+    mode: w
+
+root:
+  level: INFO
+  handlers: [console, file]
+
+disable_existing_loggers: false
+
+# drop the handlers Lightning and MLflow add on import, log through root's
+loggers:
+  lightning:
+    propagate: true
+  lightning.pytorch:
+    propagate: true
+  lightning.fabric:
+    propagate: true
+  mlflow:
+    propagate: true
+
+  # warnings are logged by the raising module (see log_warnings)
+  lightning.fabric.plugins.environments.slurm:  # `srun` is available but not used
+    level: ERROR
+  lightning.pytorch.utilities._pytree:  # torch's LeafSpec deprecation
+    level: ERROR
+
+  azure:  # a request log per token refresh
+    level: WARNING
+  azureml:  # tracking-URI parsing on every run
+    level: WARNING

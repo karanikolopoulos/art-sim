@@ -11,32 +11,36 @@ uv sync # add --group notebooks for the notebooks
 This installs the CUDA build of torch. Without a GPU, use the CPU build:
 
 ```bash
-uv sync --no-default-groups --group dev --group cpu
+uv sync --all-packages --no-default-groups --group dev --group cpu
 ```
 
-## Data
-
-The OLGA files are downloaded and processed on first use. Each stage can also run on its own:
+Tracking and pulling models read `MLFLOW_TRACKING_URI` from `.env`:
 
 ```bash
-uv run art-sim-data download   # OLGA files into data/raw
-uv run art-sim-data process    # graph and split tensors into data/processed
-uv run art-sim-data fetch      # artist names from MusicBrainz into data/artists.json
+cp .env.example .env
 ```
 
-## Training
-
-The config is `conf/config.yaml`, and any value can be overridden with [Hydra](https://hydra.cc):
+## Usage
 
 ```bash
-uv run art-sim
-uv run art-sim -m model.front.num_blocks=0,1,2,3   # sweep
+uv run poe data             # download the data and build the graph
+uv run poe mlflow           # tracking server, in its own terminal
+uv run poe train --mlflow   # train, and register the best model
+uv run poe model pull       # download the champion, printing its version X
+uv run poe serve X          # serve it on http://127.0.0.1:8000
 ```
 
-Each run writes its checkpoints, metrics, test scores and embeddings to `experiments/<features>/<run_name>/`.
+`uv run poe` lists all the tasks. The repository is a
+[uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/) of three packages, one per pipeline, with one
+lock:
+
+- [feature/](feature/README.md): the data pipeline, its DVC stages and the Azure remote.
+- [training/](training/README.md): training options, sweeps and MLflow tracking.
+- [inference/](inference/README.md): the API and its endpoints.
 
 ## Tests
 
 ```bash
-uv run pytest
+uv run poe check   # lint, format and test, reporting every failure
+uv run poe hooks   # the prek hooks on every file
 ```

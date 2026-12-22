@@ -1,0 +1,38 @@
+[groups.azure]
+heading = "Azure"
+
+[groups.azure.tasks._account-id]
+cmd = "az ml workspace show -g art-sim -n art-sim --query storage_account -o tsv"
+
+[groups.azure.tasks._account]
+cmd = "az storage account show --ids ${ACCOUNT_ID} --query name -o tsv"
+uses = { ACCOUNT_ID = "_account-id" }
+
+[groups.azure.tasks._me]
+cmd = "az ad signed-in-user show --query id -o tsv"
+
+[groups.azure.tasks.storage]
+help = "Set up or check the DVC storage"
+control.expr = "command"
+args = [{ name = "command", positional = true, required = true, choices = ["setup", "status"] }]
+uses = { ME = "_me", ACCOUNT_ID = "_account-id", ACCOUNT = "_account" }
+verbosity = -1
+
+[[groups.azure.tasks.storage.switch]]
+case = "setup"
+sequence = [
+  { cmd = "az role assignment create --role 'Storage Blob Data Contributor' --assignee ${ME} --scope ${ACCOUNT_ID} -o none" },
+  { cmd = "az storage container create --account-name ${ACCOUNT} --name dvc --auth-mode login" },
+]
+
+[[groups.azure.tasks.storage.switch]]
+case = "status"
+shell = """
+echo "Storage account: $ACCOUNT"
+echo "\nYour roles on it:"
+az role assignment list --assignee "$ME" --scope "$ACCOUNT_ID" --query "[].roleDefinitionName" -o tsv
+echo "\nContainers:"
+az storage container list --account-name "$ACCOUNT" --auth-mode login --query "[].name" -o tsv
+echo "\nBlobs in dvc:"
+az storage blob list --account-name "$ACCOUNT" -c dvc --auth-mode login -o table
+"""

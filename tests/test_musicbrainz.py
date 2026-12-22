@@ -1,6 +1,10 @@
+import urllib.error
 from pathlib import Path
 
-from art_sim.data.musicbrainz import FIELDS, ArtistRetriever, shape
+import pytest
+
+from olga.musicbrainz import FIELDS, ArtistRetriever, MusicBrainzClient, shape
+from olga.musicbrainz.client import MusicBrainzUnavailable
 
 VOCABULARY = ["alternative rock", "pop"]
 
@@ -44,3 +48,18 @@ def test_a_second_run_fetches_nothing(tmp_path: Path) -> None:
     ArtistRetriever(again).run([COLDPLAY["id"]], path)
 
     assert again.calls == []
+
+
+@pytest.mark.parametrize(("code", "gone"), [(404, True), (503, False)])
+def test_only_a_missing_artist_counts_as_gone(monkeypatch: pytest.MonkeyPatch, code: int, gone: bool) -> None:
+    def refuse(*args: object, **kwargs: object) -> None:
+        raise urllib.error.HTTPError("", code, "", None, None)
+
+    monkeypatch.setattr("urllib.request.urlopen", refuse)
+    monkeypatch.setattr("time.sleep", lambda seconds: None)
+
+    if gone:
+        assert MusicBrainzClient().get("artist/a") is None
+    else:
+        with pytest.raises(MusicBrainzUnavailable):
+            MusicBrainzClient().get("artist/a")
