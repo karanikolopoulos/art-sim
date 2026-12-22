@@ -26,6 +26,7 @@ version_provider = "uv"  # bumps the root's version in pyproject.toml and uv.loc
 annotated_tag = true
 tag_format = "v$version"
 major_version_zero = true
+bump_message = "chore(release): v$new_version"
 version_files = [
   "feature/pyproject.toml:^version",
   "training/pyproject.toml:^version",
