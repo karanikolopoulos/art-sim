@@ -4,13 +4,13 @@ A PyTorch Geometric reimplementation of [Artist Similarity with Graph Neural Net
 Available at <https://chriskara-art-sim.static.hf.space>.
 
 <p align="center">
-  <a href="https://chriskara-art-sim.static.hf.space"><img src="assets/web-page.png" alt="The artists most similar to Black Sabbath, on a map and as a list" width="85%"></a>
+  <a href="https://chriskara-art-sim.static.hf.space"><img src="assets/web-page.png" alt="The artists most similar to Black Sabbath, on a map and as a list" width="100%"></a>
 </p>
 
 ## Architecture
 
 <p align="center">
-  <img src="assets/architecture.svg" alt="Architecture: the feature, training and inference pipelines, and the Azure services between them" width="85%">
+  <img src="assets/architecture.svg" alt="Architecture: the feature, training and inference pipelines, and the Azure services between them" width="100%">
 </p>
 
 The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/) of three packages, one per
