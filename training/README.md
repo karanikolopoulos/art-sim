@@ -26,14 +26,13 @@ Named arguments:
 uv run poe train
 uv run poe train --epochs 10 --lr 0.001 --features random
 uv run poe train -m model.front.num_blocks=0,1,2,3   # sweep
-uv run poe digest train.epochs=10                    # the run name a config gets, ending in its digest
 ```
 
 Each run writes its checkpoints, metrics, test scores and embeddings to `training/runs/<features>/<run_name>/`.
 
 ## Tracking
 
-MLflow is off by default. Start the local server in its own environment and terminal:
+MLflow is off by default. Start the local server in its own terminal:
 
 ```bash
 uv run poe mlflow   # MLflow 3.18.0 over training/mlflow/ on port 5000; `poe --help mlflow` lists the options
@@ -46,8 +45,8 @@ uv run poe train --mlflow
 ```
 
 `MLFLOW_TRACKING_URI` in `.env` names the server (see `.env.example`), training stops at startup without it.
-A tracked run records the settings that affect the result, its metrics, the git and OLGA commits, a digest of the
-data it trained on, its checkpoints, and the servable `model`.
+A tracked run records its settings, metrics, code and data versions, and the model.
+
 To continue an interrupted run in the same MLflow run:
 
 ```bash
