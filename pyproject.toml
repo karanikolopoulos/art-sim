@@ -1,6 +1,6 @@
 [project]
 name = "artist-similarity"
-version = "0.1.0"
+version = "0.2.0"
 description = "Artist similarity with graph neural networks"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -26,6 +26,7 @@ version_provider = "uv"  # bumps the root's version in pyproject.toml and uv.loc
 annotated_tag = true
 tag_format = "v$version"
 major_version_zero = true
+bump_message = "chore(release): v$new_version"
 version_files = [
   "feature/pyproject.toml:^version",
   "training/pyproject.toml:^version",

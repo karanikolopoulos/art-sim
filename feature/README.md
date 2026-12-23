@@ -28,6 +28,3 @@ az login
 uv run poe storage setup    # grant the role and create the container, once
 uv run poe storage status   # check the role and list the stored files
 ```
-
-`uv run data scrape` collects the artist metadata from MusicBrainz into `data/huggingface/`, in about 10 minutes. \
-It is only needed to publish a new version of the dataset, whose commit then goes in `ARTISTS_COMMIT`.
